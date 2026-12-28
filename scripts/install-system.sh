@@ -79,7 +79,8 @@ install)
     # pacos-setup: the account-side half of install.sh and uninstall.sh.
     install -d "$share/pacos/scripts"
     install -m755 "$root/install.sh" "$root/uninstall.sh" "$share/pacos/"
-    install -m644 "$root/scripts/qdbus-compat.sh" "$root/scripts/migrate-layout.py" "$share/pacos/scripts/"
+    install -m644 "$root/scripts/qdbus-compat.sh" "$root/scripts/migrate-layout.py" \
+        "$root/scripts/virtualbox-launcher.py" "$share/pacos/scripts/"
     install -Dm755 "$root/scripts/pacos-setup" "$dest$prefix/bin/pacos-setup"
     find "$share/plasma" "$share/kwin" "$share/wallpapers" "$share/color-schemes" "$share/union" "$share/icons" -type f -exec chmod 644 {} +
     ;;

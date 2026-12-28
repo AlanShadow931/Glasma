@@ -117,13 +117,21 @@ sudo pacman -S --needed base-devel cmake extra-cmake-modules
 
 ## Apps left out of Spaces
 
-Some apps should not get a Space of their own when maximized. List their window classes (case-insensitive, partial match, comma-separated) in `ExcludedClasses`; such windows stay on the current desktop and are not moved above the Dock. The default is `virtualbox`: VirtualBox measures the screen with a hidden maximized window whenever the work area changes, and that helper crashes VirtualBox when a Space opens or closes.
-
-When an excluded app goes full screen it gets a desktop of its own, named `⛶ <app> · N`, so your desktop stays one switch away; it is removed when the app leaves full screen. Unlike a Space, it keeps the Dock's reserved strip and the panels, so the work area does not change. A VM in full screen takes the keyboard: press its host key (VirtualBox: Right Ctrl) first, then switch desktops with Ctrl+Meta+Left/Right.
+Some apps should not get a Space of their own when maximized. List their window classes (case-insensitive, partial match, comma-separated) in `ExcludedClasses`; such windows stay on the current desktop and are not moved above the Dock. The list is empty by default.
 
 ```bash
-kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key ExcludedClasses 'virtualbox,steam'
+kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key ExcludedClasses 'steam,gimp'
 qdbus6 org.kde.KWin /KWin reconfigure
+```
+
+When an excluded app or one listed in `FullScreenClasses` (default: `virtualbox`) goes full screen it gets a desktop of its own, named `⛶ <app> · N`, so your desktop stays one switch away; it is removed when the app leaves full screen. Unlike a Space, it keeps the Dock's reserved strip and the panels. A VM in full screen takes the keyboard: press its host key (VirtualBox: Right Ctrl) first, then switch desktops with Ctrl+Meta+Left/Right.
+
+## VirtualBox
+
+VirtualBox measures the screen with a hidden window whenever a Space opens or closes. With accessibility on, a bug of VirtualBox crashes it and its VMs while it does so. The installer therefore gives VirtualBox a launcher of your own, `~/.local/share/applications/virtualbox.desktop`, that keeps it and its VMs off the accessibility bus; a screen reader cannot read them then. It counts once VirtualBox and all its VMs were closed. If you installed VirtualBox after PacOS, run the installer again. If you start it another way, such as from a script, set the same variable there:
+
+```bash
+env AT_SPI_BUS_ADDRESS=disabled: VirtualBox
 ```
 
 ## Languages

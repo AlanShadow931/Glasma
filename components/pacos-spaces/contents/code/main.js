@@ -8,22 +8,34 @@ const knownPrefixes = ["獨享 · ", "独享 · ", "Space · "];
 const prefix = String(readConfig("SpacePrefix", knownPrefixes[0]));
 function isSpaceName(name){ return name.startsWith(prefix) || knownPrefixes.some(p=>name.startsWith(p)); }
 function spaceOwnedBy(name, cls){ return [prefix].concat(knownPrefixes).some(p=>name.startsWith(p+cls+" · ")); }
-// Apps that never get a Space or a work-area correction: a comma-separated
-// list of window classes (case-insensitive, partial match), set with
+// Lists of apps: comma-separated window classes (case-insensitive, partial
+// match), set with
 // kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key ExcludedClasses.
-// VirtualBox is excluded by default: it re-measures the screen with a
-// maximized helper window whenever the work area changes, and crashes in it.
-const excluded = String(readConfig("ExcludedClasses", "virtualbox")).toLowerCase()
-    .split(",").map(c=>c.trim()).filter(c=>c.length>0);
-function isExcluded(w){
-    const ids=[String(w.resourceClass||""), String(w.resourceName||"")].map(c=>c.toLowerCase());
-    return excluded.some(c=>ids.some(id=>id.indexOf(c)>=0));
+function classList(key, preset){
+    return String(readConfig(key, preset)).toLowerCase().split(",").map(c=>c.trim()).filter(c=>c.length>0);
 }
-// A full-screen excluded app (a VM that takes the keyboard) gets a desktop of
-// its own so the user's desktop stays reachable. It is not a Space: the Dock
-// keeps its reserved strip and the panels stay, so the work area never changes.
+function inList(list, w){
+    const ids=[String(w.resourceClass||""), String(w.resourceName||"")].map(c=>c.toLowerCase());
+    return list.some(c=>ids.some(id=>id.indexOf(c)>=0));
+}
+// Apps that never get a Space or a work-area correction.
+const excluded = classList("ExcludedClasses", "");
+function isExcluded(w){ return inList(excluded, w); }
+// VirtualBox measures the screen with a maximized window of its own whenever
+// the work area changes, so whenever a Space opens or closes. It is gone
+// within milliseconds and is no window of the user's. Those have the classes
+// "VirtualBox Manager" and "VirtualBox Machine", but a VM's window opens under
+// the other name and gets its own a moment later. So ask only when something is
+// about to be done with a window, not once when it opens.
+function isProbe(w){ return /^virtualbox(vm)?$/i.test(String(w.resourceClass||"")); }
+// A full-screen app that takes the keyboard, such as a VM, gets a desktop of
+// its own so the user's desktop stays reachable; so does an excluded app. It
+// is not a Space: the Dock keeps its reserved strip and the panels stay.
+const staged = classList("FullScreenClasses", "virtualbox");
+function getsStage(w){ return isExcluded(w) || inList(staged, w); }
 const stagePrefix = "⛶ ";
 function isStageName(name){ return name.startsWith(stagePrefix); }
+const settleTime = 800;
 let busy = false, hidden = null;
 function later(ms,fn) {
     const t = new QTimer();
@@ -42,7 +54,7 @@ function ordinaryDesktop(e) {
 }
 // Only the owner and its attached dialogs belong to an exclusive desktop.
 function routeWindow(w) {
-    if(!w || busy || record(w) || w.specialWindow || w.onAllDesktops) return;
+    if(!w || busy || record(w) || w.specialWindow || w.onAllDesktops || isProbe(w)) return;
     if(!w.normalWindow && !w.dialog && !w.transientFor) return;
     const parent=w.transientFor;
     const occupied=entries.find(e=>at(w,e.d));
@@ -91,6 +103,8 @@ function finish(e,reason) {
         if(reason==="restore" && !e.w.minimized) workspace.activeWindow=e.w;
     }
     panels();
+    // Still maximized, but among the panels again.
+    if(reason==="move") later(50,function(){if(!record(e.w)) fitToArea(e.w);});
     // KWin stops the slide when a desktop is removed. Allow it to settle.
     later(1900,function(){
         if(current()===e.d || !exists(e.d) || workspace.desktops.length<2 || e.d.name!==e.name) return;
@@ -99,7 +113,7 @@ function finish(e,reason) {
     });
 }
 function stage(w) {
-    if(busy || record(w) || !w.fullScreen || w.minimized || w.desktops.length!==1 || !at(w,current())) return;
+    if(busy || record(w) || isProbe(w) || !w.fullScreen || w.minimized || w.desktops.length!==1 || !at(w,current())) return;
     const home=current(), n=workspace.desktops.length;
     if(exclusiveAt(home)) return;
     const name=stagePrefix+(w.resourceClass||"App").slice(0,32)+" · "+(n+1);
@@ -117,7 +131,7 @@ function stage(w) {
     } finally {busy=false;}
 }
 function join(w) {
-    if(busy || record(w) || isExcluded(w) || w.fullScreen || w.minimized || w.transient || w.skipTaskbar ||
+    if(busy || record(w) || isProbe(w) || isExcluded(w) || w.fullScreen || w.minimized || w.transient || w.skipTaskbar ||
         w.desktops.length!==1 || !at(w,current()) || workspace.activeWindow!==w) return;
     const home=current(), n=workspace.desktops.length;
     if(exclusiveAt(home)) return;
@@ -127,7 +141,7 @@ function join(w) {
         workspace.createDesktop(n,name);
         const d=workspace.desktops[n];
         if(!d || d.name!==name) return;
-        const e={w:w,d:d,home:home,name:name};
+        const e={w:w,d:d,home:home,name:name,settled:Infinity};
         entries.push(e);
         w.desktops=[d];
         if(!at(w,d)) {finish(e,"move");return;}
@@ -158,8 +172,43 @@ function keepInWorkArea(w) {
     if(x===g.x && y===g.y && width===g.width && height===g.height) return;
     w.frameGeometry={x:x,y:y,width:width,height:height};
 }
+// The panels come back on every desktop at once when the user leaves a Space,
+// so KWin fits its window to them again although they are not there, and once
+// more when the user returns; a VM changes its resolution each time. The window
+// of a Space keeps the size it has there instead.
+function area(r) {return {x:r.x,y:r.y,width:r.width,height:r.height};}
+function sameArea(a,b) {return a.x===b.x && a.y===b.y && a.width===b.width && a.height===b.height;}
+function holdSize(w) {
+    const e=record(w);
+    if(!e || e.stage || w.maximizeMode!==3 || w.fullScreen) return;
+    const screen=area(workspace.clientArea(KWin.ScreenArea,w)), now=area(w.frameGeometry);
+    // While the panels still come or go, the size KWin gives is not the one.
+    if(current()===e.d && Date.now()>=e.settled) {e.kept=now; e.screen=screen; return;}
+    if(!e.kept || !sameArea(e.screen,screen) || sameArea(e.kept,now)) return;
+    // Not as large as the area, so on its way to being restored.
+    const fit=workspace.clientArea(KWin.MaximizeArea,w);
+    if(now.x>fit.x || now.y>fit.y || now.width<fit.width || now.height<fit.height) return;
+    w.frameGeometry=e.kept;
+}
+function fitToArea(w) {
+    if(w.maximizeMode!==3 || w.fullScreen) return;
+    const fit=area(workspace.clientArea(KWin.MaximizeArea,w));
+    if(!sameArea(fit,area(w.frameGeometry))) w.frameGeometry=fit;
+}
+// Called on the way into a Space; the panels need a moment to go.
+function settle(e) {
+    e.settled=Date.now()+settleTime;
+    later(settleTime+50,function(){
+        if(entries.indexOf(e)<0 || current()!==e.d) return;
+        // A panel may have been added or removed meanwhile.
+        fitToArea(e.w);
+        holdSize(e.w);
+    });
+}
 function watch(w) {
     if(!w.normalWindow || w.specialWindow) return;
+    // Its name came late, so it has not been given its place yet.
+    if(isProbe(w)) w.windowClassChanged.connect(function(){place(w);});
     let alive=true, was=w.maximizeMode===3;
     w.maximizedChanged.connect(function(){
         const now=w.maximizeMode===3;
@@ -181,12 +230,17 @@ function watch(w) {
             }
         });
     });
+    w.frameGeometryChanged.connect(function(){holdSize(w);});
     w.interactiveMoveResizeFinished.connect(function(){keepInWorkArea(w);});
     w.fullScreenChanged.connect(function(){
         const e=record(w);
         if(w.fullScreen) {
-            if(isExcluded(w)) later(50,function(){if(alive && w.fullScreen) stage(w);});
-        } else if(e && (e.stage || w.maximizeMode!==3)) finish(e,"restore");
+            if(getsStage(w)) later(50,function(){if(alive && w.fullScreen) stage(w);});
+        } else if(e && (e.stage || w.maximizeMode!==3)) {
+            finish(e,"restore");
+            // It went full screen before it had a Space, and is maximized now.
+            if(w.maximizeMode===3) later(50,function(){if(alive && w.maximizeMode===3) join(w);});
+        }
     });
     w.desktopsChanged.connect(function(){
         const e=record(w);
@@ -214,24 +268,34 @@ if(fallbackHome) workspace.desktops.forEach(d=>{
     }
     if(!isSpaceName(d.name)) return;
     const candidates=workspace.windowList().filter(w=>w.normalWindow && w.desktops.length===1 && at(w,d) && w.maximizeMode===3 && spaceOwnedBy(d.name, (w.resourceClass||"App").slice(0,32)));
-    if(candidates.length===1) entries.push({w:candidates[0],d:d,home:fallbackHome,name:d.name});
+    if(candidates.length===1) entries.push({w:candidates[0],d:d,home:fallbackHome,name:d.name,settled:Infinity});
 });
+if(exclusiveAt(current())) settle(exclusiveAt(current()));
 workspace.windowList().forEach(watch);
-workspace.windowAdded.connect(function(w){
-    watch(w);
+function place(w) {
     // Desktop assignment and activation can settle after windowAdded.
     later(50,function(){
-        if(workspace.windowList().indexOf(w)<0) return;
+        if(workspace.windowList().indexOf(w)<0 || isProbe(w)) return;
         routeWindow(w);
-        if(w.fullScreen && isExcluded(w)) stage(w);
+        if(w.fullScreen && getsStage(w)) stage(w);
         else if(w.normalWindow && w.maximizeMode===3) join(w);
         else keepInWorkArea(w);
     });
+}
+workspace.windowAdded.connect(function(w){
+    watch(w);
+    place(w);
 });
 workspace.windowActivated.connect(function(w){
-    routeWindow(w);
+    // Not at once: a window that is only there for a moment must not take the
+    // user along to another desktop.
+    later(50,function(){if(w && workspace.activeWindow===w) routeWindow(w);});
 });
-workspace.currentDesktopChanged.connect(panels);
+workspace.currentDesktopChanged.connect(function(){
+    const e=exclusiveAt(current());
+    if(e && !e.stage) settle(e);
+    panels();
+});
 workspace.desktopsChanged.connect(function(){
     if(!busy) entries.slice().forEach(e=>{if(!exists(e.d))finish(e,"move");});
 });

@@ -78,6 +78,8 @@ case ${language%%:*} in
     *) space_prefix='Space · ' ;;
 esac
 kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key SpacePrefix "$space_prefix"
+# VirtualBox, if it is installed, crashes when a Space opens or closes.
+python3 "$root/scripts/virtualbox-launcher.py" "$data"
 
 if $system; then
     # Use the files the package installed. Copies left in the home folder by

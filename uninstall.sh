@@ -152,6 +152,7 @@ fi
 run kwriteconfig6 --file auroraerc --group kwin4_decoration_qml_pacos --key innerCorners --delete
 run kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key SpacePrefix --delete
 run kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key ExcludedClasses --delete
+run kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key FullScreenClasses --delete
 
 echo 'Removing PacOS packages'
 remove_package() { # type id directory
@@ -200,6 +201,10 @@ remove \
     "$state/build" \
     "$data"/wallpapers/PacOS-*
 for mo in "$data"/locale/*/LC_MESSAGES/pacos.mo; do remove "$mo"; done
+# Only the launcher PacOS made for VirtualBox, not one of the user's own.
+if grep -qsx 'X-PacOS-Launcher=virtualbox' "$data/applications/virtualbox.desktop"; then
+    remove "$data/applications/virtualbox.desktop"
+fi
 if $purge; then
     remove "$config/pacos-dockrc" "$config/pacosdecorationrc" "$config/pacosalertsrc" "$state/dockrc"
 fi
