@@ -2,7 +2,7 @@
 
 - PacOS Dock, PacOS System Menu and the Look-and-Feel package: GPL-3.0-or-later, as declared in their package metadata.
 - PacOS Desktop `Panel.qml`: GPL-2.0-or-later. The KDE upstream source retains the SPDX copyright notice for Marco Martin (2012). Upstream project: https://invent.kde.org/plasma/plasma-workspace
-- PacOS Spaces: MIT, as declared in its package metadata; authored for PacOS.
+- PacOS Spaces and PacOS Gestures: MIT, as declared in their package metadata; authored for PacOS.
 - PacOS Motion (`components/pacos-motion`): GPL-2.0-or-later. The choice of the windows it animates follows KWin's Scale effect (© 2018, 2021 Vlad Zahorodnii); the motion is PacOS's own. Upstream: https://invent.kde.org/plasma/kwin
 - PacOS Genie (`components/pacos-genie`): GPL-2.0-or-later, authored for PacOS. It is a script and a shader for KWin, which supplies the colour functions the shader includes.
 - The password window of PacOS Alerts (`components/pacos-alerts/qml/QuickAuthDialog.qml`) takes its interface and behaviour from `QuickAuthDialog.qml` of KDE's polkit-kde-agent-1 (© 2021 Aleix Pol Gonzalez, © 2023 Devin Lin, GPL-2.0-or-later).
@@ -23,4 +23,4 @@ This repository contains the portable PacOS components and screenshots of PacOS 
 
 `Panel.qml` is a modified version of Plasma Desktop's `views/Panel.qml` (plasma-workspace) and is marked as modified in its header. PacOS is an independent project, inspired by macOS-style interactions; it is not affiliated with or endorsed by Apple Inc. or KDE e.V. macOS is a trademark of Apple Inc.
 
-The repository root `LICENSE` is GPL-3.0-or-later, which covers PacOS code unless a file or package states otherwise: Spaces is MIT; the PacOS Desktop shell package (`Panel.qml`), the QML window decoration and Inner Corners are GPL-2.0-or-later; Frosted Glass and the native window decoration are LGPL-2.1-or-later.
+The repository root `LICENSE` is GPL-3.0-or-later, which covers PacOS code unless a file or package states otherwise: Spaces and Gestures are MIT; the PacOS Desktop shell package (`Panel.qml`), the QML window decoration and Inner Corners are GPL-2.0-or-later; Frosted Glass and the native window decoration are LGPL-2.1-or-later.

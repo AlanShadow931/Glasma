@@ -15,6 +15,7 @@ PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, 
 | PacOS App Name | The bold name of the active app beside the system menu, as in the macOS menu bar, with an app menu to hide it, hide the others, show all and quit; on the desktop it reads "File Manager", like Finder. It keeps the last app while a top-bar popup or the launchpad is open |
 | PacOS Desktop | Panel geometry, aligned reveal edge, native KWin blur |
 | PacOS Spaces | Dedicated desktops for maximized windows, window routing |
+| PacOS Gestures | The touchpad gestures of macOS that KWin lacks: pinch with the thumb and three fingers for the launchpad, spread them for the desktop, swipe up with three fingers for the overview and down for the windows of the active app. See [Touchpad gestures](#touchpad-gestures) |
 | PacOS Motion | Windows open and close as on macOS: they grow into place and are solid early, and fade away quickly; question windows pop up. `--apply` turns it on in place of KDE's Scale; change it in System Settings › Animations. It follows the animation speed set in System Settings |
 | PacOS Genie | Minimized windows bend into a funnel and pour into their Dock icon, as on macOS, and come out of it the same way, at every edge of the screen; clicked again on the way, they turn round. `--apply` turns it on in place of KDE's Squash or Magic Lamp; change it in System Settings › Animations |
 | PacOS Window Decoration | Native C++ (KDecoration3) decoration with concentric corners: the title bar is twice the corner radius tall, so the first red/yellow/green light sits at the centre of the corner arc, and a 1 px frame keeps the client corners concentric. The QML Aurorae decoration derived from KDE Plastik remains as a fallback |
@@ -125,6 +126,21 @@ qdbus6 org.kde.KWin /KWin reconfigure
 ```
 
 When an excluded app or one listed in `FullScreenClasses` (default: `virtualbox`) goes full screen it gets a desktop of its own, named `⛶ <app> · N`, so your desktop stays one switch away; it is removed when the app leaves full screen. Unlike a Space, it keeps the Dock's reserved strip and the panels. A VM in full screen takes the keyboard: press its host key (VirtualBox: Right Ctrl) first, then switch desktops with Ctrl+Meta+Left/Right.
+
+## Touchpad gestures
+
+| Fingers | Gesture | What it does | From |
+| --- | --- | --- | --- |
+| Thumb and three | Together | Opens the launchpad; while the desktop shows, brings the windows back | PacOS Gestures |
+| Thumb and three | Apart | Shows the desktop; while the launchpad is open, closes it | PacOS Gestures |
+| Three | Up | Opens the overview; puts the windows of an app back | PacOS Gestures |
+| Three | Down | Shows all windows of the active app; closes the overview | PacOS Gestures |
+| Three or four | Left or right | Changes the desktop | KWin |
+| Four | Up or down | Overview, desktop grid | KWin |
+
+`--apply` turns PacOS Gestures on. Otherwise do so in System Settings › Window Management › KWin Scripts, where it can also be turned off. The gestures of PacOS act when the fingers leave the touchpad; those of KWin follow the fingers. They need Wayland and a touchpad that tells four fingers apart. With desktops in several rows, three fingers up and down stay with KWin, which moves between the rows. Without the standalone Dock, pinching opens the launcher of the Plasma panel.
+
+macOS differs in three points that KWin does not allow for: four fingers down show the desktop grid there is in KWin instead of the app's windows, two fingers from the right edge do not open the notifications, and there is no dragging with three fingers.
 
 ## VirtualBox
 

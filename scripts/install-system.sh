@@ -29,7 +29,7 @@ install)
         cp -r "$root/components/$id" "$share/plasma/plasmoids/"
     done
     cp -r "$root/components/local.pacos.shell" "$share/plasma/shells/"
-    cp -r "$root/components/pacos-spaces" "$share/kwin/scripts/"
+    cp -r "$root/components/pacos-spaces" "$root/components/pacos-gestures" "$share/kwin/scripts/"
     cp -r "$root/components/pacos-motion" "$root/components/pacos-genie" "$share/kwin/effects/"
     cp -r "$root/components/kwin4_decoration_qml_pacos" "$share/kwin/decorations/"
     cp -r "$root"/components/wallpapers/PacOS-* "$share/wallpapers/"

@@ -4,6 +4,8 @@
 
 - PacOS Motion: windows open and close with an animation like that of macOS. They grow into place and are solid early, and fade away quickly; question windows pop up. `--apply` turns it on; otherwise choose it in System Settings › Animations.
 - PacOS Genie: minimized windows bend into a funnel and pour into their Dock icon, like the genie effect of macOS, and come out of it the same way. It works at every edge of the screen and turns round when the icon is clicked on the way. `--apply` turns it on in place of the Magic Lamp; otherwise choose it in System Settings › Animations.
+- PacOS Gestures: the touchpad gestures of macOS that KWin lacks. The thumb and three fingers together open the launchpad, and apart they show the desktop; three fingers up open the overview, and down they show the windows of the active app. Each is taken back by the opposite one. `--apply` turns it on; otherwise turn it on in System Settings › Window Management › KWin Scripts.
+- Standalone Dock: other programs can open and close the launchpad over D-Bus (`local.pacos.dock`, `/Launchpad`).
 - PacOS Window Decoration: no dark rim inside the edges of a window while it fades in or out. Its shadow went on under the window. This counts from the next login.
 - VirtualBox and its VMs no longer crash when another app's Space opens or closes. The installer gives VirtualBox a launcher that keeps it off the accessibility bus, where a bug of VirtualBox crashed it when the work area changed. Close VirtualBox and all its VMs once for it to count.
 - PacOS Spaces: with VirtualBox open, an app that gets a Space no longer sends you straight back to the desktop before it. The hidden window with which VirtualBox measures the screen was taken for one of yours.

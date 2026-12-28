@@ -127,14 +127,16 @@ if [[ $library == org.kde.pacos || $theme == kwin4_decoration_qml_pacos ]]; then
 fi
 motion=$(read_key kwinrc Plugins pacos-motionEnabled)
 genie=$(read_key kwinrc Plugins pacos-genieEnabled)
-for plugin in pacos-spaces pacos-motion pacos-genie pacosinner; do
+for plugin in pacos-spaces pacos-gestures pacos-motion pacos-genie pacosinner; do
     if [[ -n $(read_key kwinrc Plugins "${plugin}Enabled") ]]; then
         run kwriteconfig6 --file kwinrc --group Plugins --key "${plugin}Enabled" --delete
     fi
 done
-if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded pacos-spaces 2>/dev/null) == true ]]; then
-    run qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript pacos-spaces
-fi
+for script in pacos-spaces pacos-gestures; do
+    if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded "$script" 2>/dev/null) == true ]]; then
+        run qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript "$script"
+    fi
+done
 for effect in pacos-motion pacos-genie pacosinner; do
     if [[ $(qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded "$effect" 2>/dev/null) == true ]]; then
         run qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect "$effect"
@@ -166,6 +168,7 @@ remove_package Plasma/Applet local.pacos.dock plasma/plasmoids
 remove_package Plasma/Applet local.pacos.systemmenu plasma/plasmoids
 remove_package Plasma/Applet local.pacos.appname plasma/plasmoids
 remove_package KWin/Script pacos-spaces kwin/scripts
+remove_package KWin/Script pacos-gestures kwin/scripts
 remove_package KWin/Effect pacos-motion kwin/effects
 remove_package KWin/Effect pacos-genie kwin/effects
 

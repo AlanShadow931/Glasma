@@ -87,7 +87,7 @@ if $system; then
     sysdata=/usr/share
     stale=()
     for path in plasma/plasmoids/local.pacos.dock plasma/shells/local.pacos.shell \
-        plasma/look-and-feel/local.pacos.desktop kwin/scripts/pacos-spaces kwin/effects/pacos-motion kwin/effects/pacos-genie \
+        plasma/look-and-feel/local.pacos.desktop kwin/scripts/pacos-spaces kwin/scripts/pacos-gestures kwin/effects/pacos-motion kwin/effects/pacos-genie \
         plasma/desktoptheme/pacos-glass \
         color-schemes/PacOSDark.colors color-schemes/PacOSLight.colors union/styles/pacos \
         icons/PacOS-Dark icons/PacOS-Light; do
@@ -135,6 +135,8 @@ else
         install_package Plasma/Shell local.pacos.shell plasma/shells "$root/components/local.pacos.shell"
     fi
     install_package KWin/Script pacos-spaces kwin/scripts "$root/components/pacos-spaces"
+    # KWin keeps the gestures it has read, so an upgrade counts at the next login.
+    install_package KWin/Script pacos-gestures kwin/scripts "$root/components/pacos-gestures"
     # The window animations, for System Settings › Animations. One that is in
     # use starts anew, so an upgrade counts at once.
     for effect in pacos-motion pacos-genie; do
@@ -432,6 +434,7 @@ if $apply; then
         kwriteconfig6 --file kwinrc --group Plugins --key pacosinnerEnabled true
     fi
     kwriteconfig6 --file kwinrc --group Plugins --key pacos-spacesEnabled true
+    kwriteconfig6 --file kwinrc --group Plugins --key pacos-gesturesEnabled true
     kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
     # PacOS Motion opens and closes windows and PacOS Genie minimizes them, in
     # place of the effects of KWin: only one of each kind may.
@@ -462,6 +465,7 @@ if $apply; then
         qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript pacos-spaces >/dev/null
     fi
     qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$sysdata/kwin/scripts/pacos-spaces/contents/code/main.js" pacos-spaces >/dev/null
+    # Starts the other scripts that are turned on as well, such as PacOS Gestures.
     qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start >/dev/null
 
     if $standalone_dock; then

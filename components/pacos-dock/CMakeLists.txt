@@ -40,6 +40,7 @@ qt_add_qml_module(pacos-dock
         src/downloadsmodel.h src/downloadsmodel.cpp
         src/iconplates.h src/iconplates.cpp
         src/launcherbadges.h src/launcherbadges.cpp
+        src/launchpadcontrol.h src/launchpadcontrol.cpp
         src/pixelratio.h
         src/themeicon.h src/themeicon.cpp
         src/trash.h src/trash.cpp

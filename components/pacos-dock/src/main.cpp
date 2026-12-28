@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "glass.h"
+#include "launchpadcontrol.h"
 
 #include <KLocalizedQmlContext>
 #include <KLocalizedString>
@@ -63,6 +64,8 @@ int main(int argc, char *argv[])
         if (auto *popup = dock ? dock->findChild<QWindow *>(name) : nullptr)
             popups << popup;
     }
+    if (auto *launchpad = dock ? dock->findChild<QWindow *>(QStringLiteral("pacosLaunchpad")) : nullptr)
+        new LaunchpadControl(launchpad);
     if (auto *alert = dock ? dock->findChild<QWindow *>(QStringLiteral("pacosEmptyTrash")) : nullptr) {
         QObject::connect(alert, &QWindow::visibleChanged, alert, [alert](bool visible) {
             if (visible)
