@@ -49,7 +49,7 @@ private:
     void arrange(QDialog *dialog);
     void fit(QDialog *dialog);
     void dress(QDialog *dialog);
-    void paintGlass(QWidget *dialog) const;
+    void paintPanel(QWidget *dialog) const;
     void paintButton(QPushButton *button) const;
 
     QSet<QObject *> m_alerts;

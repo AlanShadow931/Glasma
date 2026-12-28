@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "alerts.h"
+#include "defaultbutton.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -36,6 +37,7 @@ static constexpr int ButtonSpacing = 8;
 Alerts::Alerts()
 {
     qApp->installEventFilter(this);
+    new DefaultButton(this);
 }
 
 // ---- which windows ----------------------------------------------------------
@@ -471,30 +473,10 @@ static QColor faded(QColor color, qreal alpha)
     return color;
 }
 
-// The glass of the Dock and launchpad (FrostedSheen.qml).
-void Alerts::paintGlass(QWidget *dialog) const
+void Alerts::paintPanel(QWidget *dialog) const
 {
-    const QRectF rect(dialog->rect());
-    const QColor glass = dialog->palette().color(QPalette::Window);
-    const bool light = qGray(glass.rgb()) > 127;
     QPainter p(dialog);
-    p.setRenderHint(QPainter::Antialiasing);
-    p.setPen(Qt::NoPen);
-    p.setBrush(faded(glass, m_glass.opacity));
-    p.drawRoundedRect(rect, m_glass.radius, m_glass.radius);
-    if (m_glass.highlight > 0) {
-        QLinearGradient sheen(0, 0, 0, rect.height());
-        sheen.setColorAt(0, faded(Qt::white, (light ? 0.22 : 0.09) * m_glass.highlight));
-        sheen.setColorAt(0.45, faded(Qt::white, 0));
-        p.setBrush(sheen);
-        p.drawRoundedRect(rect.adjusted(1, 1, -1, -1), m_glass.radius - 1, m_glass.radius - 1);
-        p.setBrush(Qt::NoBrush);
-        p.setPen(faded(Qt::white, (light ? 0.5 : 0.2) * m_glass.highlight));
-        p.drawRoundedRect(rect.adjusted(1.5, 1.5, -1.5, -1.5), m_glass.radius - 1.5, m_glass.radius - 1.5);
-    }
-    p.setBrush(Qt::NoBrush);
-    p.setPen(faded(Qt::black, light ? 0.12 : 0.45));
-    p.drawRoundedRect(rect.adjusted(0.5, 0.5, -0.5, -0.5), m_glass.radius - 0.5, m_glass.radius - 0.5);
+    paintGlass(&p, dialog->rect(), dialog->palette().color(QPalette::Window), m_glass, m_glass.radius);
 }
 
 void Alerts::paintButton(QPushButton *button) const
@@ -508,8 +490,8 @@ void Alerts::paintButton(QPushButton *button) const
     p.setRenderHint(QPainter::Antialiasing);
     p.setPen(Qt::NoPen);
     p.setBrush(strong ? palette.color(QPalette::Highlight)
-                      : faded(palette.color(QPalette::WindowText), button->underMouse() && button->isEnabled() ? 0.18 : 0.12));
-    p.setOpacity(button->isDown() ? 0.75 : 1);
+                      : faded(palette.color(QPalette::WindowText), button->isDown() ? 0.26 : 0.12));
+    p.setOpacity(strong && button->isDown() ? 0.75 : 1);
     p.drawRoundedRect(QRectF(button->rect()), radius, radius);
     if (button->hasFocus() && !strong && button->window()->testAttribute(Qt::WA_KeyboardFocusChange)) {
         p.setBrush(Qt::NoBrush);
@@ -574,7 +556,7 @@ bool Alerts::eventFilter(QObject *object, QEvent *event)
     }
     case QEvent::Paint:
         if (m_arranged.contains(object))
-            paintGlass(static_cast<QWidget *>(object));
+            paintPanel(static_cast<QWidget *>(object));
         else if (m_buttons.contains(object)) {
             paintButton(static_cast<QPushButton *>(object));
             return true;

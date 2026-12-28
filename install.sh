@@ -237,9 +237,10 @@ else
     if $native_decoration || $inner_corners; then ensure_plugin_path; fi
 
     # Optional: the question windows of Qt apps, and the password window of the
-    # system, like the alerts of macOS.
+    # system, like the alerts of macOS, and the same glass under their menus.
     if [[ $want_alerts == true ]]; then
         if build_plugin "$root/components/pacos-alerts" pacosalerts_widgets.so pacos \
+            && build_plugin "$root/components/pacos-alerts" pacosalerts_menus.so pacos \
             && build_plugin "$root/components/pacos-alerts" pacosalerts_auth.so pacos \
             && build_plugin "$root/components/pacos-alerts" pacosalerts.so generic; then
             ensure_plugin_path
@@ -499,7 +500,7 @@ elif [[ $want_alerts == true ]]; then
     printf '# PacOS Alerts: remove this file, or run install.sh --no-alerts, to turn it off.\nexport QT_QPA_GENERIC_PLUGINS="pacosalerts${QT_QPA_GENERIC_PLUGINS:+,$QT_QPA_GENERIC_PLUGINS}"\n' > "$alerts_env"
     echo 'PacOS Alerts is on for apps started after you log out and back in.'
 elif [[ $want_alerts == false ]]; then
-    rm -f "$alerts_env" "$HOME/.local/lib/qt6/plugins/generic/pacosalerts.so" "$HOME/.local/lib/qt6/plugins/pacos"/pacosalerts_{widgets,auth}.so
+    rm -f "$alerts_env" "$HOME/.local/lib/qt6/plugins/generic/pacosalerts.so" "$HOME/.local/lib/qt6/plugins/pacos"/pacosalerts_{widgets,menus,auth}.so
     echo 'PacOS Alerts is off for apps started from now on.'
 fi
 if [[ -n $want_alerts ]]; then

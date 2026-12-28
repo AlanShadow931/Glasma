@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A button of a PacOS alert: solid in the selection colour for the default
-// one, a tint of the text colour for the others. PacOS Alerts uses it too.
+// one, a tint of the text colour for the others, darker while pressed. As on
+// macOS, nothing changes under the pointer. PacOS Alerts uses it too.
 import QtQuick
 import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
@@ -17,8 +18,8 @@ Controls.AbstractButton {
         // Concentric with the panel, as far as the height allows.
         radius: Math.min(height / 2, Math.max(6, button.cornerRadius))
         color: button.strong ? Kirigami.Theme.highlightColor
-            : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, button.hovered ? 0.18 : 0.12)
-        opacity: button.pressed ? 0.75 : 1
+            : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, button.pressed ? 0.26 : 0.12)
+        opacity: button.strong && button.pressed ? 0.75 : 1
         Rectangle {
             anchors.fill: parent
             anchors.margins: -3

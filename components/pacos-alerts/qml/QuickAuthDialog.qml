@@ -163,8 +163,28 @@ Window {
             Kirigami.PasswordField {
                 id: passwordField
                 width: parent.width
+                height: 32
+                leftPadding: 10
                 placeholderText: i18n("Password…")
                 onAccepted: root.accept()
+                // As in the PacOS application style, whatever style is in use.
+                background: Rectangle {
+                    readonly property color tint: Kirigami.Theme.textColor
+                    radius: Math.min(height / 2, Math.max(6, frame.radius - frame.inset))
+                    color: Qt.rgba(tint.r, tint.g, tint.b, 0.06)
+                    border.width: 1
+                    border.color: passwordField.activeFocus ? Kirigami.Theme.highlightColor : Qt.rgba(tint.r, tint.g, tint.b, 0.18)
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: -2
+                        radius: parent.radius + 2
+                        color: "transparent"
+                        border.width: 2
+                        border.color: Kirigami.Theme.highlightColor
+                        opacity: 0.4
+                        visible: passwordField.activeFocus
+                    }
+                }
                 transform: Translate { id: shift }
                 SequentialAnimation {
                     id: shake

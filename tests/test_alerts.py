@@ -17,7 +17,7 @@ class AlertsNames(unittest.TestCase):
 
     def test_both_installers_put_the_plugins_where_they_are_looked_for(self):
         parts = re.findall(r'QStringLiteral\("(pacos/\w+)"\)', read('components/pacos-alerts/src/loader.cpp'))
-        self.assertEqual(sorted(parts), ['pacos/pacosalerts_auth', 'pacos/pacosalerts_widgets'])
+        self.assertEqual(sorted(parts), ['pacos/pacosalerts_auth', 'pacos/pacosalerts_menus', 'pacos/pacosalerts_widgets'])
         for part in parts:
             folder, name = part.split('/')
             self.assertIn(f'pacos-alerts" {name}.so {folder}', read('install.sh'))
@@ -26,9 +26,30 @@ class AlertsNames(unittest.TestCase):
 
     def test_uninstalling_removes_what_was_installed(self):
         uninstall = read('uninstall.sh')
-        for path in ('generic/pacosalerts.so', 'pacos/pacosalerts_widgets.so', 'pacos/pacosalerts_auth.so',
-                     'env/pacos-alerts.sh'):
+        for path in ('generic/pacosalerts.so', 'pacos/pacosalerts_widgets.so', 'pacos/pacosalerts_menus.so',
+                     'pacos/pacosalerts_auth.so', 'env/pacos-alerts.sh'):
             self.assertIn(f'/{path}"', uninstall)
+
+    def test_turning_it_off_removes_every_part(self):
+        parts = re.findall(r'"pacos/pacosalerts_(\w+)"', read('components/pacos-alerts/src/loader.cpp'))
+        off, = re.findall(r'pacosalerts_\{([\w,]+)\}\.so', read('install.sh'))
+        self.assertEqual(sorted(off.split(',')), sorted(parts))
+
+    def test_the_style_sheet_knows_a_marked_menu(self):
+        # The plugin draws the panel in the shape the style gives a menu, and
+        # only if the style leaves that panel out.
+        menus = read('components/pacos-alerts/src/menus.cpp')
+        css = read('components/pacos-style/contents/css/pacos.css')
+        name, = re.findall(r'glassName = QStringLiteral\("(\w+)"\)', menus)
+        rule, = re.findall(rf'(?m)^{name} menu \{{([^}}]*)\}}', css)
+        self.assertEqual(rule.split(), 'background-color: transparent; border-color: transparent;'.split())
+        radius, = re.findall(r'Radius = (\d+);', menus)
+        menu, = re.findall(r'(?m)^menu \{([^}]*)\}', css)
+        self.assertIn(f'border-radius: {radius}px;', menu)
+
+    def test_the_style_sheet_knows_the_default_button(self):
+        name, = re.findall(r'name = QStringLiteral\("(\w+)"\)', read('components/pacos-alerts/src/defaultbutton.cpp'))
+        self.assertRegex(read('components/pacos-style/contents/css/pacos.css'), rf'(?m)^{name} button,$')
 
     def test_the_password_window_keeps_the_interface_of_the_agent(self):
         # What the agent (Plasma 6.3 to 6.8) sets, reads, connects to and calls.

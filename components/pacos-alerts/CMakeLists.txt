@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # PacOS Alerts: draws the question windows of Qt apps like the alerts of macOS.
-# A small loader, which every Qt app starts with, and two parts it loads where
-# they are needed: one for apps with Qt Widgets, and one for KDE's
-# authentication agent, whose window is written in QML.
+# A small loader, which every Qt app starts with, and three parts it loads where
+# they are needed: one for apps with Qt Widgets, one for the glass of their
+# menus, and one for KDE's authentication agent, whose window is written in QML.
 cmake_minimum_required(VERSION 3.20)
 project(pacos-alerts LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
@@ -20,8 +20,11 @@ execute_process(COMMAND ${QT_QMAKE} -query QT_INSTALL_PLUGINS
     OUTPUT_VARIABLE QT_PLUGINS OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
 target_compile_definitions(pacosalerts PRIVATE QT_PLUGINS="${QT_PLUGINS}")
 
-add_library(pacosalerts_widgets MODULE src/alerts.cpp src/alerts.h src/glass.cpp src/glass.h)
+add_library(pacosalerts_widgets MODULE src/alerts.cpp src/alerts.h src/defaultbutton.cpp src/defaultbutton.h src/mark.h src/glass.cpp src/glass.h)
 target_link_libraries(pacosalerts_widgets PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets KF6::WindowSystem)
+
+add_library(pacosalerts_menus MODULE src/menus.cpp src/menus.h src/mark.h src/glass.cpp src/glass.h)
+target_link_libraries(pacosalerts_menus PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets KF6::WindowSystem)
 
 add_library(pacosalerts_auth MODULE src/auth.cpp src/glass.cpp src/glass.h)
 target_link_libraries(pacosalerts_auth PRIVATE Qt6::Core Qt6::Gui Qt6::Qml KF6::WindowSystem)
@@ -37,4 +40,4 @@ qt_add_resources(pacosalerts_auth pacosauth PREFIX /pacos/alerts
 qt_add_resources(pacosalerts_auth pacosauthwindow PREFIX /qml/+linux
     FILES qml/QuickAuthDialog.qml)
 
-set_target_properties(pacosalerts pacosalerts_widgets pacosalerts_auth PROPERTIES PREFIX "" CXX_VISIBILITY_PRESET hidden)
+set_target_properties(pacosalerts pacosalerts_widgets pacosalerts_menus pacosalerts_auth PROPERTIES PREFIX "" CXX_VISIBILITY_PRESET hidden)

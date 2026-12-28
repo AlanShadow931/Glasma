@@ -182,6 +182,7 @@ remove \
     "$plugins/kwin/effects/plugins/pacosinner.so" \
     "$plugins/generic/pacosalerts.so" \
     "$plugins/pacos/pacosalerts_widgets.so" \
+    "$plugins/pacos/pacosalerts_menus.so" \
     "$plugins/pacos/pacosalerts_auth.so" \
     "$plugins/plasma/kcms/systemsettings/kcm_pacos_dock.so" \
     "$plugins/plasma/kcms/systemsettings/kcm_pacos_glass.so" \

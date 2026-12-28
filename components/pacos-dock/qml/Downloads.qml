@@ -216,7 +216,7 @@ Window {
                             // Concentric with the panel's corner, as far
                             // in as the selection is.
                             radius: Math.max(4, frame.radius - frame.inset - anchors.margins)
-                            visible: area.containsMouse || entry.GridView.isCurrentItem
+                            visible: area.pressed || entry.GridView.isCurrentItem
                             color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g,
                                            Kirigami.Theme.highlightColor.b, 0.18)
                         }
@@ -241,7 +241,6 @@ Window {
                         MouseArea {
                             id: area
                             anchors.fill: parent
-                            hoverEnabled: true
                             onClicked: downloads.open(entry.url)
                         }
                     }
@@ -294,7 +293,7 @@ Window {
                     Kirigami.Theme.colorSet: Kirigami.Theme.Window
                     Kirigami.Theme.inherit: false
                     readonly property color plain: Kirigami.Theme.backgroundColor
-                    color: bladeArea.containsMouse ? Kirigami.Theme.highlightColor : Qt.rgba(plain.r, plain.g, plain.b, 0.92)
+                    color: bladeArea.pressed ? Kirigami.Theme.highlightColor : Qt.rgba(plain.r, plain.g, plain.b, 0.92)
                     border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g,
                                           Kirigami.Theme.textColor.b, 0.12)
                     Text {
@@ -308,7 +307,7 @@ Window {
                         textFormat: Text.PlainText
                         text: blade.label
                         font: Kirigami.Theme.defaultFont
-                        color: bladeArea.containsMouse ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+                        color: bladeArea.pressed ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
                     }
                 }
                 Item {
@@ -320,7 +319,6 @@ Window {
                 MouseArea {
                     id: bladeArea
                     anchors.fill: parent
-                    hoverEnabled: true
                     onClicked: blade.clicked()
                 }
             }

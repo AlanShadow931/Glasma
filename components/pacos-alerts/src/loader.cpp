@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Named in QT_QPA_GENERIC_PLUGINS, so every Qt program of the session loads
 // this. It does as little as it can: programs without Qt Widgets, the ones the
-// session itself depends on and those the user listed are left alone.
+// session itself depends on and those the user listed are left alone, except
+// that Plasma's own menus, such as the desktop's, get their glass.
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QGenericPlugin>
@@ -24,13 +25,22 @@ public:
         auto *handle = new QObject;
         if (wanted()) {
             const bool agent = QCoreApplication::applicationFilePath().endsWith(QLatin1String("/polkit-kde-authentication-agent-1"));
-            QPluginLoader loader(agent ? QStringLiteral("pacos/pacosalerts_auth") : QStringLiteral("pacos/pacosalerts_widgets"));
-            loader.instance();
+            if (!isPlasma()) {
+                QPluginLoader loader(agent ? QStringLiteral("pacos/pacosalerts_auth") : QStringLiteral("pacos/pacosalerts_widgets"));
+                loader.instance();
+            }
+            if (!agent)
+                QPluginLoader(QStringLiteral("pacos/pacosalerts_menus")).instance();
         }
         return handle;
     }
 
 private:
+    static bool isPlasma()
+    {
+        return QFileInfo(QCoreApplication::applicationFilePath()).fileName() == QLatin1String("plasmashell");
+    }
+
     static bool wanted()
     {
         if (!qApp->inherits("QApplication"))
@@ -41,7 +51,7 @@ private:
             return false;
         const QString program = QFileInfo(QCoreApplication::applicationFilePath()).fileName();
         static const QStringList session = {
-            QStringLiteral("kwin_wayland"), QStringLiteral("kwin_x11"), QStringLiteral("plasmashell"),
+            QStringLiteral("kwin_wayland"), QStringLiteral("kwin_x11"),
             QStringLiteral("ksmserver"), QStringLiteral("kscreenlocker_greet"), QStringLiteral("kded6"),
             QStringLiteral("sddm-greeter-qt6"), QStringLiteral("plasma-login-greeter"),
         };

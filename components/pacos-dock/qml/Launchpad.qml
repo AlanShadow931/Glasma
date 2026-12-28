@@ -220,7 +220,7 @@ Window {
                             anchors.fill: parent
                             anchors.margins: 3
                             radius: 8
-                            color: area.containsMouse ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.18) : "transparent"
+                            color: area.pressed ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.18) : "transparent"
                         }
                         Kirigami.Icon {
                             id: entryIcon
@@ -268,7 +268,6 @@ Window {
                         MouseArea {
                             id: area
                             anchors.fill: parent
-                            hoverEnabled: true
                             drag.target: entry.launcherUrl ? dragProxy : null
                             onPressed: mouse => {
                                 if (entry.launcherUrl && mouse.button === Qt.LeftButton)

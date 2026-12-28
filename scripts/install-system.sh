@@ -55,6 +55,7 @@ install)
     # Does nothing until an account turns it on with pacos-setup --alerts.
     install -Dm755 "$build/pacos-alerts/pacosalerts.so" "$lib/qt6/plugins/generic/pacosalerts.so"
     install -Dm755 "$build/pacos-alerts/pacosalerts_widgets.so" "$lib/qt6/plugins/pacos/pacosalerts_widgets.so"
+    install -Dm755 "$build/pacos-alerts/pacosalerts_menus.so" "$lib/qt6/plugins/pacos/pacosalerts_menus.so"
     install -Dm755 "$build/pacos-alerts/pacosalerts_auth.so" "$lib/qt6/plugins/pacos/pacosalerts_auth.so"
 
     install -Dm755 "$build/pacos-dock/pacos-dock" "$dest$prefix/bin/pacos-dock"
