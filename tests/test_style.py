@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-style = root / "components/pacos-style"
+style = root / "components/glasma-style"
 union = Path("/usr/share/union/styles/breeze/contents")
 
 
@@ -26,7 +26,7 @@ class StyleTest(unittest.TestCase):
         self.assertLessEqual(set(re.findall(r"var\((--[\w-]+)\)", text)), defined)
 
     def test_global_themes_leave_the_application_style_alone(self):
-        for package in ("local.pacos.desktop", "local.pacos.light.desktop"):
+        for package in ("local.glasma.desktop", "local.glasma.light.desktop"):
             self.assertNotIn("widgetStyle", (root / package / "contents/defaults").read_text())
 
 

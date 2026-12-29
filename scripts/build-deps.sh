@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Print the command that installs PacOS's build dependencies on this
+# Print the command that installs Glasma's build dependencies on this
 # distribution: the lists under "Build dependencies" in README.md, which
 # tests/test_build_deps.py keeps in step with this file.
 # Usage: build-deps.sh [--inner-corners]
 # Exits 1, printing nothing, on a distribution it does not know.
-# PACOS_OS_RELEASE names another os-release file (for the tests).
+# GLASMA_OS_RELEASE names another os-release file (for the tests).
 set -euo pipefail
 
 corners=false
 [[ ${1-} == --inner-corners ]] && corners=true
-os_release=${PACOS_OS_RELEASE:-/etc/os-release}
+os_release=${GLASMA_OS_RELEASE:-/etc/os-release}
 [[ -r $os_release ]] || exit 1
 # ID first, then the distributions it derives from (ID_LIKE).
 ids=$(sed -n 's/^ID=//p; s/^ID_LIKE=//p' "$os_release" | tr -d "\"'")

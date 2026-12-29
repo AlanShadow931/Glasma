@@ -1,0 +1,8 @@
+post_install() {
+    echo 'To turn Glasma on, run glasma-setup as your user (glasma-setup --help).'
+    echo 'Before removing Glasma, run glasma-setup --undo to switch Plasma back.'
+}
+
+pre_remove() {
+    echo 'Run glasma-setup --undo first, as each user that uses Glasma, to switch Plasma back.'
+}

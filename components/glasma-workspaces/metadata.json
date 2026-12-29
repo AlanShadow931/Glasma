@@ -1,0 +1,20 @@
+{
+  "KPackageStructure": "KWin/Script",
+  "KPlugin": {
+    "Id": "glasma-workspaces",
+    "Name": "Glasma Workspaces",
+    "Description": "Dedicated workspaces for maximized windows and edge-reveal panels",
+    "Version": "0.3.0",
+    "License": "MIT",
+    "Authors": [
+      {
+        "Name": "AlanShadow931"
+      }
+    ],
+    "Name[zh_CN]": "Glasma 独占桌面",
+    "Name[zh_TW]": "Glasma 獨占桌面",
+    "Description[zh_CN]": "最大化窗口独占桌面及面板边缘唤出",
+    "Description[zh_TW]": "最大化視窗獨占桌面及面板邊緣喚出"
+  },
+  "X-Plasma-API": "javascript"
+}

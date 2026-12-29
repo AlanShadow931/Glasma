@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Draw the PacOS wallpapers from scratch: dunes, aurora and ribbons, each in
+"""Draw the Glasma wallpapers from scratch: dunes, aurora and ribbons, each in
 a neon (violet and amber) and an ocean colourway, light and dark.
 
 Writes one Plasma wallpaper package per design and colourway to
@@ -201,7 +201,7 @@ def draw(design, mode, w, h):
 def write_package(root, design, w, h):
     shape, *colourway = design.split("-")
     en, tw, cn = NAMES[shape]
-    folder = "PacOS-" + "-".join(part.capitalize() for part in design.split("-"))
+    folder = "Glasma-" + "-".join(part.capitalize() for part in design.split("-"))
     # Two colourways, named in pairs; the neon one keeps the plain folder
     # names that the global theme and existing desktops refer to.
     if colourway:
@@ -214,12 +214,12 @@ def write_package(root, design, w, h):
         draw(design, mode, w, h).save(os.path.join(package, "contents", sub, f"{w}x{h}.jpg"),
                                       quality=90, subsampling=0, optimize=True)
     metadata = {"KPlugin": {
-        "Authors": [{"Name": "PacOS"}],
+        "Authors": [{"Name": "Glasma"}],
         "Id": folder,
         "License": "GPL-3.0-or-later",
-        "Name": "PacOS " + en,
-        "Name[zh_TW]": "PacOS " + tw,
-        "Name[zh_CN]": "PacOS " + cn,
+        "Name": "Glasma " + en,
+        "Name[zh_TW]": "Glasma " + tw,
+        "Name[zh_CN]": "Glasma " + cn,
     }}
     with open(os.path.join(package, "metadata.json"), "w", encoding="utf-8") as f:
         json.dump(metadata, f, ensure_ascii=False, indent=4)

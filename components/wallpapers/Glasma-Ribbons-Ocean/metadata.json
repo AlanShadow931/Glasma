@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Glasma"
+            }
+        ],
+        "Id": "Glasma-Ribbons-Ocean",
+        "License": "GPL-3.0-or-later",
+        "Name": "Glasma Ribbons (Ocean)",
+        "Name[zh_TW]": "Glasma 緞帶（海洋）",
+        "Name[zh_CN]": "Glasma 缎带（海洋）"
+    }
+}

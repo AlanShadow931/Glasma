@@ -9,7 +9,7 @@ if ! command -v qdbus6 >/dev/null; then
         qdbus6() {
             local service=$1 path=$2 member=$3 out arg args=()
             shift 3
-            # Every argument PacOS passes is a string; quote it as GVariant
+            # Every argument Glasma passes is a string; quote it as GVariant
             # text so gdbus does not try to parse scripts as values.
             for arg in "$@"; do
                 arg=${arg//\\/\\\\}

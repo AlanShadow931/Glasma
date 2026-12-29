@@ -19,7 +19,8 @@ import sys
 from pathlib import Path
 
 NAME = "virtualbox.desktop"
-MARK = "X-PacOS-Launcher=virtualbox"
+MARK = "X-Glasma-Launcher=virtualbox"
+OLD_MARK = "X-PacOS-Launcher=virtualbox"  # Glasma was called PacOS up to 0.3.0
 SETTING = "env AT_SPI_BUS_ADDRESS=disabled: "
 
 
@@ -37,7 +38,7 @@ def adapt(text):
 def update(data_home, data_dirs):
     """Write, refresh or drop the launcher; return what was done."""
     own = Path(data_home) / "applications" / NAME
-    if own.exists() and MARK not in own.read_text(encoding="utf-8").splitlines():
+    if own.exists() and not {MARK, OLD_MARK} & set(own.read_text(encoding="utf-8").splitlines()):
         return "kept"  # the user's own
     source = next((path for path in (Path(folder) / "applications" / NAME for folder in data_dirs) if path.is_file()), None)
     if source is None:

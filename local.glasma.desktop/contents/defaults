@@ -1,0 +1,15 @@
+[kdeglobals][General]
+ColorScheme=GlasmaDark
+
+[kdeglobals][Icons]
+Theme=Glasma-Dark
+
+[plasmarc][Theme]
+name=glasma-glass
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.glasma
+theme=Glasma
+
+[Wallpaper]
+Image=Glasma-Dunes

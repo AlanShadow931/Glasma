@@ -35,48 +35,48 @@ class ColorsTest(unittest.TestCase):
         cls.directory = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.directory.cleanup)
         subprocess.run(
-            [sys.executable, root / "components/pacos-colors/build.py", breeze, cls.directory.name], check=True
+            [sys.executable, root / "components/glasma-colors/build.py", breeze, cls.directory.name], check=True
         )
         cls.schemes = {
-            name: (read(Path(cls.directory.name) / f"PacOS{name}.colors"), read(breeze / f"Breeze{name}.colors"))
+            name: (read(Path(cls.directory.name) / f"Glasma{name}.colors"), read(breeze / f"Breeze{name}.colors"))
             for name in ("Dark", "Light")
         }
 
     def test_only_blues_and_selection_text_change(self):
-        for name, (pacos, original) in self.schemes.items():
-            self.assertEqual(pacos.sections(), original.sections())
+        for name, (glasma, original) in self.schemes.items():
+            self.assertEqual(glasma.sections(), original.sections())
             for section in original.sections():
                 if section == "General":
                     continue
                 for key, value in original[section].items():
                     with self.subTest(name, section=section, key=key):
-                        new = pacos[section][key]
+                        new = glasma[section][key]
                         if section == "Colors:Selection" or value in ("61,174,233", "30,87,116", "163,212,250"):
                             self.assertNotEqual(new, "61,174,233")
                         else:
                             self.assertEqual(new, value)
 
     def test_text_is_readable(self):
-        for name, (pacos, _) in self.schemes.items():
-            selection = pacos["Colors:Selection"]
+        for name, (glasma, _) in self.schemes.items():
+            selection = glasma["Colors:Selection"]
             for key, value in selection.items():
                 if key.startswith("Foreground"):
                     with self.subTest(name, key=key):
                         minimum = 4.5 if key in ("ForegroundNormal", "ForegroundActive") else 3
                         self.assertGreaterEqual(contrast(value, selection["BackgroundNormal"]), minimum)
-            for section in pacos.sections():
+            for section in glasma.sections():
                 if section.startswith("Colors:"):
                     with self.subTest(name, section=section):
-                        colours = pacos[section]
+                        colours = glasma[section]
                         self.assertGreaterEqual(contrast(colours["ForegroundActive"], colours["BackgroundNormal"]), 4)
 
     def test_global_themes_use_the_schemes(self):
-        for name, package in (("Dark", "local.pacos.desktop"), ("Light", "local.pacos.light.desktop")):
-            pacos, _ = self.schemes[name]
-            self.assertEqual(pacos["General"]["ColorScheme"], f"PacOS{name}")
-            self.assertEqual(pacos["General"]["Name"], f"PacOS {name}")
+        for name, package in (("Dark", "local.glasma.desktop"), ("Light", "local.glasma.light.desktop")):
+            glasma, _ = self.schemes[name]
+            self.assertEqual(glasma["General"]["ColorScheme"], f"Glasma{name}")
+            self.assertEqual(glasma["General"]["Name"], f"Glasma {name}")
             defaults = (root / package / "contents/defaults").read_text()
-            self.assertIn(f"\nColorScheme=PacOS{name}\n", defaults)
+            self.assertIn(f"\nColorScheme=Glasma{name}\n", defaults)
 
 
 if __name__ == "__main__":

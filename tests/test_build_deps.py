@@ -33,7 +33,7 @@ def build_deps(os_release, *args):
         file.flush()
         return subprocess.run(
             [root / "scripts/build-deps.sh", *args],
-            env={**os.environ, "PACOS_OS_RELEASE": file.name},
+            env={**os.environ, "GLASMA_OS_RELEASE": file.name},
             capture_output=True, text=True,
         )
 

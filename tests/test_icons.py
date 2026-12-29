@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-icons = root / "components/pacos-icons"
+icons = root / "components/glasma-icons"
 breeze = Path("/usr/share/icons")
 kinds = "apps", "places", "mimetypes"
 
@@ -31,8 +31,8 @@ class IconsTest(unittest.TestCase):
                 drawn = {f.name: f.read_text() for f in (Path(out) / kind).iterdir()}
                 kept = {f.name: f.read_text() for f in (icons / kind).iterdir()}
                 self.assertEqual(drawn, kept)
-        app_grid = root / "components/local.pacos.dock/contents/images/appgrid.svg"
-        self.assertEqual(app_grid.read_text(), (icons / "apps/pacos-appgrid.svg").read_text())
+        app_grid = root / "components/local.glasma.dock/contents/images/appgrid.svg"
+        self.assertEqual(app_grid.read_text(), (icons / "apps/glasma-appgrid.svg").read_text())
 
     def test_icons_are_flat(self):
         for file in icons.glob("*/*.svg"):
@@ -44,7 +44,7 @@ class IconsTest(unittest.TestCase):
                     self.assertNotIn("opacity", " ".join(part.keys()))
 
     def test_the_dock_draws_the_same_plate(self):
-        code = (root / "components/pacos-dock/src/iconplates.cpp").read_text()
+        code = (root / "components/glasma-dock/src/iconplates.cpp").read_text()
         values = re.search(r"Grid = (\d+), Edge = (\d+), .*Corner = (\d+), Control = ([\d.]+);", code)
         grid, edge, corner, control = map(float, values.groups())
         plate = re.search(r'<path d="([^"]+)"', (icons / "apps/kate.svg").read_text()).group(1)
@@ -64,7 +64,7 @@ class IconsTest(unittest.TestCase):
                 (source / name / "index.theme").write_text(
                     "[Icon Theme]\nName=x\nDirectories=places/22\n\n[places/22]\nSize=22\nContext=Places\nType=Fixed\n")
             build(source, out)
-            for theme, base in ("PacOS-Dark", "breeze-dark"), ("PacOS-Light", "breeze"):
+            for theme, base in ("Glasma-Dark", "breeze-dark"), ("Glasma-Light", "breeze"):
                 linked = out / theme / "breeze/places/22"
                 self.assertEqual(sorted(f.stem for f in linked.iterdir()), ["folder-new", "folder-new-later", "user-trash-symbolic"])
                 self.assertEqual((linked / "folder-new.svg").readlink(), source / base / "places/22/folder-new.svg")
@@ -74,7 +74,7 @@ class IconsTest(unittest.TestCase):
                 self.assertEqual(listed, described)
 
     def test_the_global_themes_use_them(self):
-        for package, theme in ("local.pacos.desktop", "PacOS-Dark"), ("local.pacos.light.desktop", "PacOS-Light"):
+        for package, theme in ("local.glasma.desktop", "Glasma-Dark"), ("local.glasma.light.desktop", "Glasma-Light"):
             defaults = (root / package / "contents/defaults").read_text()
             self.assertIn(f"[kdeglobals][Icons]\nTheme={theme}\n", defaults)
             self.assertIn(f"    {theme}) change_icons ", (root / "uninstall.sh").read_text())
@@ -83,7 +83,7 @@ class IconsTest(unittest.TestCase):
     def test_themes_from_the_installed_breeze(self):
         with tempfile.TemporaryDirectory() as out:
             build(breeze, out)
-            for theme in "PacOS-Dark", "PacOS-Light":
+            for theme in "Glasma-Dark", "Glasma-Light":
                 path = Path(out) / theme
                 self.assertEqual([f for f in path.rglob("*") if not f.exists()], [])
                 listed, described = folders(path)

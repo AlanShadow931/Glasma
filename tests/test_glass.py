@@ -26,7 +26,7 @@ def frames(path):
 class GlassTest(unittest.TestCase):
     def test_highlight_has_every_part_breeze_has(self):
         with tempfile.TemporaryDirectory() as directory:
-            subprocess.run([sys.executable, root / "components/pacos-glass/build.py", breeze, directory], check=True)
+            subprocess.run([sys.executable, root / "components/glasma-glass/build.py", breeze, directory], check=True)
             self.assertEqual(
                 frames(Path(directory) / "widgets/viewitem.svgz"), frames(breeze / "widgets/viewitem.svgz")
             )

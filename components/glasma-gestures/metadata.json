@@ -1,0 +1,21 @@
+{
+  "KPackageStructure": "KWin/Script",
+  "KPlugin": {
+    "Id": "glasma-gestures",
+    "Name": "Glasma Gestures",
+    "Description": "Touchpad gestures of macOS: pinch for the app grid, spread for the desktop, three fingers up for the overview and down for the windows of an app",
+    "Version": "0.3.0",
+    "License": "MIT",
+    "Authors": [
+      {
+        "Name": "AlanShadow931"
+      }
+    ],
+    "Name[zh_CN]": "Glasma 手势",
+    "Name[zh_TW]": "Glasma 手勢",
+    "Description[zh_CN]": "macOS 的触控板手势：四指捏合打开应用一览，四指张开显示桌面，三指上滑打开总览，三指下滑显示同一个应用的窗口",
+    "Description[zh_TW]": "macOS 的觸控板手勢：四指捏合打開 App 一覽，四指張開顯示桌面，三指上滑打開總覽，三指下滑顯示同一個 App 的視窗"
+  },
+  "X-Plasma-API": "declarativescript",
+  "X-Plasma-MainScript": "ui/main.qml"
+}

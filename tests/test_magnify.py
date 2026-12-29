@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-module = Path(__file__).resolve().parents[1] / "components/pacos-dock/qml/magnify.mjs"
+module = Path(__file__).resolve().parents[1] / "components/glasma-dock/qml/magnify.mjs"
 qml = shutil.which("qml6") or shutil.which("qml", path="/usr/lib/qt6/bin")
 
 # Every icon size for the pointer going over the plate, for a few row lengths.

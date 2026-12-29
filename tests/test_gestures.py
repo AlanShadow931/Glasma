@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-package = Path(__file__).resolve().parents[1] / "components/pacos-gestures"
+package = Path(__file__).resolve().parents[1] / "components/glasma-gestures"
 qml = shutil.which("qml6") or shutil.which("qml", path="/usr/lib/qt6/bin")
 
 # A pretend org.kde.kwin: its gestures are made by the test, and World answers
@@ -68,7 +68,7 @@ QtObject {
     function openAppGrid() {
         if (appGrid) return
         const screen = {width: 1920, height: 1080}
-        appGrid = {resourceClass: "pacos-dock", normalWindow: true, width: 1920, height: 1080, output: {geometry: screen}, opacity: 1}
+        appGrid = {resourceClass: "glasma-dock", normalWindow: true, width: 1920, height: 1080, output: {geometry: screen}, opacity: 1}
         Workspace.windowAdded(appGrid)
     }
     function closeAppGrid() {
@@ -99,11 +99,11 @@ QtObject {
             else if (a[0] === "ExposeClass") { mode = "ModeWindowClass"; toggle("windowview") }
             else throw what + a
             return call.finished([])
-        case "local.pacos.dock /AppGrid local.pacos.dock.AppGrid open":
+        case "local.glasma.dock /AppGrid local.glasma.dock.AppGrid open":
             if (!dock) return call.failed()
             Qt.callLater(openAppGrid)
             return call.finished([])
-        case "local.pacos.dock /AppGrid local.pacos.dock.AppGrid close":
+        case "local.glasma.dock /AppGrid local.glasma.dock.AppGrid close":
             if (!dock) return call.failed()
             return call.finished([closeAppGrid()])
         case "org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu":

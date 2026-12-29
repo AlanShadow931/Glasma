@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Glasma"
+            }
+        ],
+        "Id": "Glasma-Ribbons",
+        "License": "GPL-3.0-or-later",
+        "Name": "Glasma Ribbons (Neon)",
+        "Name[zh_TW]": "Glasma 緞帶（霓虹）",
+        "Name[zh_CN]": "Glasma 缎带（霓虹）"
+    }
+}

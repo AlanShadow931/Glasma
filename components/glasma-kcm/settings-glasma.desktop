@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Service
+X-KDE-System-Settings-Category=glasma
+X-KDE-System-Settings-Parent-Category=
+X-KDE-Weight=45
+Icon=preferences-desktop-theme-global
+
+Name=Glasma
+Name[zh_CN]=Glasma
+Name[zh_TW]=Glasma
+Comment=Settings of the Glasma desktop
+Comment[zh_CN]=Glasma 桌面设置
+Comment[zh_TW]=Glasma 桌面設定

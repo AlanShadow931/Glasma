@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Name": "Dock",
+        "Name[zh_CN]": "Dock",
+        "Name[zh_TW]": "Dock",
+        "Description": "Size and magnification of the Glasma Dock",
+        "Description[zh_CN]": "Glasma Dock 的大小与放大幅度",
+        "Description[zh_TW]": "Glasma Dock 的大小與放大幅度",
+        "Icon": "preferences-desktop-panel"
+    },
+    "X-KDE-Keywords": "Glasma,Dock,icon size,magnification",
+    "X-KDE-Keywords[zh_CN]": "Glasma,Dock,图标大小,放大",
+    "X-KDE-Keywords[zh_TW]": "Glasma,Dock,圖示大小,放大",
+    "X-KDE-System-Settings-Parent-Category": "glasma",
+    "X-KDE-Weight": 10
+}

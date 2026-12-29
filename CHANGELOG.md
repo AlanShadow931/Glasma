@@ -2,9 +2,11 @@
 
 ## Unreleased
 
-- Two parts have new names: the launchpad is now the app grid, and PacOS Spaces is PacOS Workspaces. The installer moves your settings, such as `ExcludedClasses`, to the group `Script-pacos-workspaces` and removes the old script. With the package, run `pacos-setup` once more after the update.
-- Standalone Dock: over D-Bus the app grid is `/AppGrid` with the interface `local.pacos.dock.AppGrid`. `/Launchpad` and its interface still answer.
-- Licences and origins, corrected in NOTICE and in the files themselves: PacOS System Menu is GPL-2.0-or-later and derived from Plasma's Application Menu (Kicker); `Panel.qml` comes from plasma-desktop; every file changed from KDE's says so with the date; PacOS Frosted Glass names PacOS as its author and Breeze as its base.
+- PacOS is now called Glasma, after glass and Plasma. `./install.sh --apply` switches an account that uses PacOS: the panels, the wallpaper, the pinned and recent apps and the settings stay, and the files of PacOS go. The backups PacOS made of your configuration stay in `~/.local/state/pacos/backups`. If you installed the `pacos` package, install the new one, run `glasma-setup` as each user, and then remove `pacos`.
+- Every name changed with it: `pacos-dockrc` is `glasma-dockrc`, for example, `Script-pacos-spaces` in `kwinrc` is `Script-glasma-workspaces`, and the Dock's D-Bus service is `local.glasma.dock`.
+- Two parts have new names of their own: the launchpad is now the app grid (`/AppGrid` over D-Bus), and PacOS Spaces is Glasma Workspaces.
+- If the standalone Dock does not start, the installer goes back to the Plasma Dock also when the Dock left no message. It stopped halfway before.
+- Licences and origins, corrected in NOTICE and in the files themselves: Glasma System Menu is GPL-2.0-or-later and derived from Plasma's Application Menu (Kicker); `Panel.qml` comes from plasma-desktop; every file changed from KDE's says so with the date; Glasma Frosted Glass names Glasma as its author and Breeze as its base.
 
 ## 0.3.0 (2026-12-29)
 

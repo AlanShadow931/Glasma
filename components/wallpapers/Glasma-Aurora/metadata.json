@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Glasma"
+            }
+        ],
+        "Id": "Glasma-Aurora",
+        "License": "GPL-3.0-or-later",
+        "Name": "Glasma Aurora (Neon)",
+        "Name[zh_TW]": "Glasma 極光（霓虹）",
+        "Name[zh_CN]": "Glasma 极光（霓虹）"
+    }
+}

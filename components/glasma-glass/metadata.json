@@ -1,0 +1,26 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "AlanShadow931"
+      },
+      {
+        "Email": "kde-artists@kde.org",
+        "Name": "KDE Visual Design Group (Breeze, upstream)"
+      }
+    ],
+    "Category": "",
+    "Description": "Frosted, translucent Plasma panel and dialog backgrounds for Glasma, based on Breeze",
+    "EnabledByDefault": false,
+    "Id": "glasma-glass",
+    "License": "LGPL-2.1-or-later",
+    "Name": "Glasma Frosted Glass",
+    "Version": "0.3.0",
+    "Website": "https://github.com/AlanShadow931/Glasma",
+    "Name[zh_CN]": "Glasma 毛玻璃",
+    "Name[zh_TW]": "Glasma 毛玻璃",
+    "Description[zh_CN]": "Glasma 毛玻璃半透明 Plasma 面板与对话框背景，基于 Breeze",
+    "Description[zh_TW]": "Glasma 毛玻璃半透明 Plasma 面板與對話框背景，以 Breeze 為基礎"
+  },
+  "X-Plasma-API": "5.0"
+}

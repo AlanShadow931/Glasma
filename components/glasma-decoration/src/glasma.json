@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Name": "Glasma",
+    "Name[zh_CN]": "Glasma",
+    "Name[zh_TW]": "Glasma",
+    "Description": "Glasma window decoration with rounded corners and macOS-style controls"
+  },
+  "org.kde.kdecoration3": {
+    "blur": false,
+    "recommendedBorderSize": "None"
+  }
+}

@@ -1,0 +1,16 @@
+{
+    "KPlugin": {
+        "Name": "Frosted Glass",
+        "Name[zh_CN]": "毛玻璃",
+        "Name[zh_TW]": "毛玻璃",
+        "Description": "Transparency of the Glasma Dock and app grid frosted glass",
+        "Description[zh_CN]": "Glasma Dock 与应用一览的毛玻璃透明度",
+        "Description[zh_TW]": "Glasma Dock 與 App 一覽的毛玻璃透明度",
+        "Icon": "preferences-desktop-effects"
+    },
+    "X-KDE-Keywords": "Glasma,glass,frosted glass,transparency,blur",
+    "X-KDE-Keywords[zh_CN]": "Glasma,玻璃,毛玻璃,透明度,模糊",
+    "X-KDE-Keywords[zh_TW]": "Glasma,玻璃,毛玻璃,透明度,模糊",
+    "X-KDE-System-Settings-Parent-Category": "glasma",
+    "X-KDE-Weight": 20
+}

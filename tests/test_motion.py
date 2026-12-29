@@ -6,8 +6,8 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 kwin = Path("/usr/share/kwin/effects")
-# Each PacOS effect with the one of KWin whose place it takes.
-effects = {"pacos-motion": "scale", "pacos-genie": "squash"}
+# Each Glasma effect with the one of KWin whose place it takes.
+effects = {"glasma-motion": "scale", "glasma-genie": "squash"}
 
 
 def metadata(folder):
@@ -34,7 +34,7 @@ class MotionTest(unittest.TestCase):
             self.assertEqual(ours["KPlugin"]["Category"], theirs["KPlugin"]["Category"])
 
     def test_windows_are_solid_before_they_stop(self):
-        opening = re.findall(r"open: \{ from: ([\d.]+), time: (\d+), .*fade: (\d+) \}", script("pacos-motion"))
+        opening = re.findall(r"open: \{ from: ([\d.]+), time: (\d+), .*fade: (\d+) \}", script("glasma-motion"))
         self.assertEqual(len(opening), 3)
         for start, time, fade in opening[:2]:
             self.assertLess(float(start), 1)
@@ -42,16 +42,16 @@ class MotionTest(unittest.TestCase):
 
     def test_the_app_grid_moves_like_the_fingers(self):
         # Together to open it, apart to close it, and as far either way.
-        start, end = re.search(r"appGrid: \{\n +open: \{ from: ([\d.]+),.*\n +close: \{ to: ([\d.]+),", script("pacos-motion")).groups()
+        start, end = re.search(r"appGrid: \{\n +open: \{ from: ([\d.]+),.*\n +close: \{ to: ([\d.]+),", script("glasma-motion")).groups()
         self.assertGreater(float(start), 1)
         self.assertEqual(start, end)
 
     def test_the_genie_gives_its_shader_every_number(self):
-        shaders = root / "components/pacos-genie/contents/shaders"
+        shaders = root / "components/glasma-genie/contents/shaders"
         # KWin finds the _core file only beside one without it.
         self.assertTrue((shaders / "genie.frag").is_file())
         needed = set(re.findall(r"^uniform float (\w+);", (shaders / "genie_core.frag").read_text(), re.M))
-        code = script("pacos-genie")
+        code = script("glasma-genie")
         parts = re.search(r"parts: \{(.*?)\n        \}", code, re.S).group(1)
         given = set(re.findall(r"^ +(\w+):", parts, re.M)) | set(re.findall(r'uniform: "(\w+)"', code))
         self.assertEqual(needed, given)

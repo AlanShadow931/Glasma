@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Draw the PacOS icons from scratch, flat: solid colours only, with no
+"""Draw the Glasma icons from scratch, flat: solid colours only, with no
 gradients, highlights, outlines or shadows. Only the dolphin on the icon of
-the file manager is not PacOS's own: it is the one of Dolphin's icon.
+the file manager is not Glasma's own: it is the one of Dolphin's icon.
 
-Writes them to components/pacos-icons/, with a link for every other name an
-icon goes by. The installer makes the icon themes PacOS Dark and PacOS Light
-from them (components/pacos-icons/build.py).
+Writes them to components/glasma-icons/, with a link for every other name an
+icon goes by. The installer makes the icon themes Glasma Dark and Glasma Light
+from them (components/glasma-icons/build.py).
 
     scripts/draw-icons.py [folder]
 """
@@ -63,7 +63,7 @@ def star(x, y, r, points=4, inner=0.36):
     return "M" + "L".join(p) + "Z"
 
 
-# The plate every app icon shares; pacos-dock/src/iconplates.cpp draws the same
+# The plate every app icon shares; glasma-dock/src/iconplates.cpp draws the same
 # one behind the icons of other apps. Its corners ease into the sides: they
 # start 27 from the corner, with the control points 7.2 from it.
 PLATE = ("M29 2H67C86.8 2 94 9.2 94 29V67C94 86.8 86.8 94 67 94H29C9.2 94 2 86.8 2 67V29C2 9.2 9.2 2 29 2Z")
@@ -83,7 +83,7 @@ class Icon:
 
     def svg(self):
         return ('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">\n'
-                "  <!-- SPDX-License-Identifier: GPL-3.0-or-later; drawn by PacOS's scripts/draw-icons.py -->\n"
+                "  <!-- SPDX-License-Identifier: GPL-3.0-or-later; drawn by Glasma's scripts/draw-icons.py -->\n"
                 + (f"  <!-- {self.credit} -->\n" if self.credit else "")
                 + "".join(f"  {part}\n" for part in self.parts) + "</svg>\n")
 
@@ -103,7 +103,7 @@ def app(plate, *names):
 
 
 # ---- apps ---------------------------------------------------------------------
-@app(NAVY, "pacos-appgrid")
+@app(NAVY, "glasma-appgrid")
 def app_grid(i):
     for n, colour in enumerate(RAINBOW):
         i.fill(rounded(16 + 23 * (n % 3), 16 + 23 * (n // 3), 18, 18, 5.5), colour)
@@ -412,7 +412,7 @@ ICONS["mimetypes"]["inode-directory"] = (ICONS["places"]["folder"][0], ())
 
 def main():
     components = Path(__file__).resolve().parents[1] / "components"
-    out = Path(sys.argv[1]) if len(sys.argv) > 1 else components / "pacos-icons"
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else components / "glasma-icons"
     for kind, icons in ICONS.items():
         shutil.rmtree(out / kind, ignore_errors=True)
         (out / kind).mkdir(parents=True)
@@ -421,7 +421,7 @@ def main():
             for alias in aliases:
                 os.symlink(f"{name}.svg", out / kind / f"{alias}.svg")
     if len(sys.argv) == 1:  # both Docks have the app grid's icon built in
-        (components / "local.pacos.dock/contents/images/appgrid.svg").write_text(ICONS["apps"]["pacos-appgrid"][0])
+        (components / "local.glasma.dock/contents/images/appgrid.svg").write_text(ICONS["apps"]["glasma-appgrid"][0])
     print(f"{sum(len(icons) for icons in ICONS.values())} icons, "
           f"{sum(1 + len(a) for icons in ICONS.values() for _, a in icons.values())} names, in {out}")
 

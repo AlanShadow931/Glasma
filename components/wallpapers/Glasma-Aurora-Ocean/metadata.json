@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Glasma"
+            }
+        ],
+        "Id": "Glasma-Aurora-Ocean",
+        "License": "GPL-3.0-or-later",
+        "Name": "Glasma Aurora (Ocean)",
+        "Name[zh_TW]": "Glasma 極光（海洋）",
+        "Name[zh_CN]": "Glasma 极光（海洋）"
+    }
+}

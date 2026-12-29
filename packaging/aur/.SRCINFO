@@ -1,9 +1,9 @@
-pkgbase = pacos
+pkgbase = glasma
 	pkgdesc = Modular macOS-inspired desktop for KDE Plasma 6: Dock, app grid, top bar, workspaces and frosted glass
 	pkgver = 0.3.0
 	pkgrel = 1
-	url = https://github.com/AlanShadow931/PacOS
-	install = pacos.install
+	url = https://github.com/AlanShadow931/Glasma
+	install = glasma.install
 	arch = x86_64
 	license = GPL-3.0-or-later
 	license = GPL-2.0-or-later
@@ -36,8 +36,8 @@ pkgbase = pacos
 	depends = plasma-workspace
 	depends = qt6-base
 	depends = qt6-declarative
-	optdepends = python: move a layout from the PacOS pre-release shell
-	source = pacos-0.3.0.tar.gz::https://github.com/AlanShadow931/PacOS/archive/refs/tags/v0.3.0.tar.gz
+	optdepends = python: take over the settings of PacOS, the earlier name of Glasma
+	source = glasma-0.3.0.tar.gz::https://github.com/AlanShadow931/Glasma/archive/refs/tags/v0.3.0.tar.gz
 	sha256sums = a8b2353e70a5837838462c7634aa48fb8451ae3033a7f3b87eb8d1953e005cc0
 
-pkgname = pacos
+pkgname = glasma

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# PacOS interface strings, Chinese (Simplified).
+# Glasma interface strings, Chinese (Simplified).
 msgid ""
 msgstr ""
-"Project-Id-Version: pacos 0.3.0\n"
+"Project-Id-Version: glasma 0.3.0\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"

@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 source = Path(os.environ.get("WORKSPACES_SCRIPT") or
-              Path(__file__).resolve().parents[1] / "components/pacos-workspaces/contents/code/main.js")
+              Path(__file__).resolve().parents[1] / "components/glasma-workspaces/contents/code/main.js")
 qml = shutil.which("qml6") or shutil.which("qml", path="/usr/lib/qt6/bin")
 
 # Runs the script in a pretend KWin with one screen, whose panels are there on

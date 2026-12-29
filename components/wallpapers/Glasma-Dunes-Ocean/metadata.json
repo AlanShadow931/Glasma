@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Glasma"
+            }
+        ],
+        "Id": "Glasma-Dunes-Ocean",
+        "License": "GPL-3.0-or-later",
+        "Name": "Glasma Dunes (Ocean)",
+        "Name[zh_TW]": "Glasma 沙丘（海洋）",
+        "Name[zh_CN]": "Glasma 沙丘（海洋）"
+    }
+}

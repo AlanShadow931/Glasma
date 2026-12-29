@@ -1,0 +1,16 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "local.glasma.dock",
+    "Name": "Glasma Dock",
+    "Description": "Centered Dock, application launcher and smooth magnification",
+    "Icon": "preferences-desktop",
+    "Version": "0.3.0",
+    "License": "GPL-3.0-or-later",
+    "Name[zh_CN]": "Glasma Dock",
+    "Name[zh_TW]": "Glasma Dock",
+    "Description[zh_CN]": "居中 Dock、应用一览与平滑放大",
+    "Description[zh_TW]": "置中 Dock、App 一覽與平滑放大"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}
