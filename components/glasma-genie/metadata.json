@@ -5,7 +5,7 @@
     "Name": "Glasma Genie",
     "Description": "Windows pour into the Dock as they are minimized, as on macOS",
     "Category": "Appearance",
-    "Version": "0.3.0",
+    "Version": "0.4.0",
     "License": "GPL-2.0-or-later",
     "Icon": "preferences-system-windows-effect-magiclamp",
     "EnabledByDefault": false,

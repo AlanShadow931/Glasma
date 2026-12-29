@@ -4,7 +4,7 @@
     "Id": "glasma-gestures",
     "Name": "Glasma Gestures",
     "Description": "Touchpad gestures of macOS: pinch for the app grid, spread for the desktop, three fingers up for the overview and down for the windows of an app",
-    "Version": "0.3.0",
+    "Version": "0.4.0",
     "License": "MIT",
     "Authors": [
       {

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-29)
 
 - PacOS is now called Glasma, after glass and Plasma. `./install.sh --apply` switches an account that uses PacOS: the panels, the wallpaper, the pinned and recent apps and the settings stay, and the files of PacOS go. The backups PacOS made of your configuration stay in `~/.local/state/pacos/backups`. If you installed the `pacos` package, install the new one, run `glasma-setup` as each user, and then remove `pacos`.
 - Every name changed with it: `pacos-dockrc` is `glasma-dockrc`, for example, `Script-pacos-spaces` in `kwinrc` is `Script-glasma-workspaces`, and the Dock's D-Bus service is `local.glasma.dock`.

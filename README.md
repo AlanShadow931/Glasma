@@ -2,7 +2,7 @@
 
 Glasma is a modular Plasma 6 desktop theme inspired by macOS-style interactions, with a centered Dock, application launcher, system menu, translucent panels and dedicated workspaces.
 
-> **Version 0.3.0.** Up to this version Glasma was called PacOS; [`install.sh --apply`](#from-the-repository) switches an account that uses it. Glasma is made for current Plasma on Wayland; see [Supported systems](#supported-systems). [CHANGELOG.md](CHANGELOG.md) lists what is new. The installer changes your Plasma shell, theme, window decoration and panel layout; it saves a backup first, and `./uninstall.sh` switches Plasma back (see [Uninstallation](#uninstallation)).
+> **Version 0.4.0.** Up to version 0.3.0 Glasma was called PacOS; [`install.sh --apply`](#from-the-repository) switches an account that uses it. Glasma is made for current Plasma on Wayland; see [Supported systems](#supported-systems). [CHANGELOG.md](CHANGELOG.md) lists what is new. The installer changes your Plasma shell, theme, window decoration and panel layout; it saves a backup first, and `./uninstall.sh` switches Plasma back (see [Uninstallation](#uninstallation)).
 
 ![Glasma Dark and Glasma Light](docs/preview.png)
 
