@@ -35,10 +35,16 @@ class MotionTest(unittest.TestCase):
 
     def test_windows_are_solid_before_they_stop(self):
         opening = re.findall(r"open: \{ from: ([\d.]+), time: (\d+), .*fade: (\d+) \}", script("pacos-motion"))
-        self.assertEqual(len(opening), 2)
-        for start, time, fade in opening:
+        self.assertEqual(len(opening), 3)
+        for start, time, fade in opening[:2]:
             self.assertLess(float(start), 1)
             self.assertLess(int(fade), int(time) / 2)
+
+    def test_the_launchpad_moves_like_the_fingers(self):
+        # Together to open it, apart to close it, and as far either way.
+        start, end = re.search(r"launchpad: \{\n +open: \{ from: ([\d.]+),.*\n +close: \{ to: ([\d.]+),", script("pacos-motion")).groups()
+        self.assertGreater(float(start), 1)
+        self.assertEqual(start, end)
 
     def test_the_genie_gives_its_shader_every_number(self):
         shaders = root / "components/pacos-genie/contents/shaders"

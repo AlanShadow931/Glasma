@@ -11,13 +11,13 @@ package = Path(__file__).resolve().parents[1] / "components/pacos-gestures"
 qml = shutil.which("qml6") or shutil.which("qml", path="/usr/lib/qt6/bin")
 
 # A pretend org.kde.kwin: its gestures are made by the test, and World answers
-# the D-Bus calls as KWin, the Dock and Plasma do.
+# the D-Bus calls as KWin, the Dock and Plasma do. Animations are fast.
 module = {
     "qmldir": "module org.kde.kwin\nsingleton World 1.0 World.qml\nsingleton Workspace 1.0 Workspace.qml\nDBusCall 1.0 DBusCall.qml\n"
               "PinchGestureHandler 1.0 PinchGestureHandler.qml\nSwipeGestureHandler 1.0 SwipeGestureHandler.qml\n",
     "Workspace.qml": """pragma Singleton
 import QtQml
-QtObject { property int desktopGridHeight: 1; property var activeWindow: null }""",
+QtObject { property int desktopGridHeight: 1; property var activeWindow: null; signal windowAdded(var window); signal windowRemoved(var window) }""",
     "DBusCall.qml": """import QtQml
 QtObject {
     property string service; property string path; property string dbusInterface; property string method
@@ -29,8 +29,8 @@ QtObject {
     "PinchGestureHandler.qml": """import QtQml
 QtObject {
     enum Direction { Expanding, Contracting }
-    property int direction; property int fingerCount
-    signal activated()
+    property int direction; property int fingerCount; property real progress
+    signal activated(); signal cancelled()
     Component.onCompleted: World.handlers.push({name: fingerCount + (direction === PinchGestureHandler.Direction.Contracting ? " together" : " apart"), handler: this})
 }""",
     "SwipeGestureHandler.qml": """import QtQml
@@ -47,13 +47,35 @@ QtObject {
     property var active: []
     property string mode: "ModeAllDesktops"
     property bool desktop: false
-    property bool launchpad: false
+    property var launchpad: null
     property bool dock: true
     property bool panelLauncher: false
-    function make(name) {
-        const found = handlers.filter(h => h.name === name)
-        found.forEach(h => h.handler.activated())
-        return found.length
+    property var held: null
+    // "4 apart" is a whole gesture, "4 apart 0.5" stops there and "lift" ends
+    // it; "dock" opens the launchpad with the Dock.
+    function make(step) {
+        if (step === "dock") { openLaunchpad(); return true }
+        if (step === "lift") { if (held.progress >= 1) held.activated(); else held.cancelled(); return true }
+        const [fingers, way, to] = step.split(" ")
+        const found = handlers.filter(h => h.name === fingers + " " + way)
+        if (found.length !== 1) return false
+        held = found[0].handler
+        if (fingers === "3") { held.activated(); return true }
+        for (const part of [0.1, 0.5, 1]) held.progress = part * (to || 2)
+        if (!to) held.activated()
+        return true
+    }
+    function openLaunchpad() {
+        if (launchpad) return
+        const screen = {width: 1920, height: 1080}
+        launchpad = {resourceClass: "pacos-dock", normalWindow: true, width: 1920, height: 1080, output: {geometry: screen}, opacity: 1}
+        Workspace.windowAdded(launchpad)
+    }
+    function closeLaunchpad() {
+        const window = launchpad
+        launchpad = null
+        if (window) Workspace.windowRemoved(window)
+        return window !== null
     }
     function toggle(effect) { active = active.includes(effect) ? active.filter(e => e !== effect) : active.concat(effect) }
     function answer(call) {
@@ -79,13 +101,11 @@ QtObject {
             return call.finished([])
         case "local.pacos.dock /Launchpad local.pacos.dock.Launchpad open":
             if (!dock) return call.failed()
-            launchpad = true
+            Qt.callLater(openLaunchpad)
             return call.finished([])
         case "local.pacos.dock /Launchpad local.pacos.dock.Launchpad close":
             if (!dock) return call.failed()
-            const was = launchpad
-            launchpad = false
-            return call.finished([was])
+            return call.finished([closeLaunchpad()])
         case "org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu":
             panelLauncher = true
             return call.finished([])
@@ -100,7 +120,8 @@ import QtQuick
 import org.kde.kwin
 Item {
     function state() {
-        return [...World.active, World.desktop ? "desktop" : "", World.launchpad ? "launchpad" : "",
+        const solid = World.launchpad ? Math.round(World.launchpad.opacity * 100) : 0
+        return [...World.active, World.desktop ? "desktop" : "", solid === 100 ? "launchpad" : solid ? "launchpad " + solid + "%" : "",
                 World.panelLauncher ? "panel launcher" : ""].filter(s => s).join(" ")
     }
     Component.onCompleted: {
@@ -108,9 +129,23 @@ Item {
         Object.assign(World, setup.world || {}); Object.assign(Workspace, setup.workspace || {})
         const script = Qt.createComponent("SCRIPT")
         if (script.status !== Component.Ready) { console.log("RESULT", JSON.stringify([script.errorString()])); return Qt.exit(0) }
-        const kept = script.createObject(this)
-        console.log("RESULT", JSON.stringify(GESTURES.map(g => World.make(g) === 1 ? state() : "no such gesture")))
-        Qt.exit(0)
+        kept = script.createObject(this)
+        steps.start()
+    }
+    property var kept: null
+    property var result: []
+    Timer {
+        id: steps
+        property var left: GESTURES
+        interval: 100
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            if (made !== undefined) result.push(made ? state() : "no such gesture")
+            if (!left.length) { stop(); console.log("RESULT", JSON.stringify(result)); Qt.exit(0); return }
+            made = World.make(left.shift())
+        }
+        property var made
     }
 }
 """
@@ -120,7 +155,7 @@ Item {
 class GesturesTest(unittest.TestCase):
     app = {"activeWindow": {"normalWindow": True, "dialog": False}}
 
-    def states(self, gestures, **setup):
+    def states(self, gestures, duration=20, **setup):
         """What is open after each of the gestures."""
         with tempfile.TemporaryDirectory() as folder:
             folder = Path(folder)
@@ -128,6 +163,10 @@ class GesturesTest(unittest.TestCase):
             kwin.mkdir(parents=True)
             for name, text in module.items():
                 (kwin / name).write_text(text)
+            kirigami = folder / "org/kde/kirigami"
+            kirigami.mkdir()
+            (kirigami / "qmldir").write_text("module org.kde.kirigami\nsingleton Units 1.0 Units.qml\n")
+            (kirigami / "Units.qml").write_text(f"pragma Singleton\nimport QtQml\nQtObject {{ property int longDuration: {duration} }}")
             script = (package / "contents/ui/main.qml").as_uri()
             (folder / "main.qml").write_text(main.replace("SETUP", json.dumps(setup)).replace("SCRIPT", script)
                                              .replace("GESTURES", json.dumps(gestures)))
@@ -143,6 +182,20 @@ class GesturesTest(unittest.TestCase):
     def test_pinch_and_spread(self):
         self.assertEqual(self.states(["4 together", "4 apart", "4 apart", "4 together", "4 together"]),
                          ["launchpad", "", "desktop", "", "launchpad"])
+
+    def test_the_launchpad_follows_the_fingers(self):
+        self.assertEqual(self.states(["4 together 0.75", "4 together 0.3", "4 together 1.2", "lift", "4 apart 0.75", "lift", "4 apart 1.2", "lift"]),
+                         ["launchpad 50%", "launchpad 20%", "launchpad 80%", "launchpad", "launchpad 50%", "launchpad", "launchpad 20%", ""])
+
+    def test_lifted_early_it_closes_again(self):
+        self.assertEqual(self.states(["4 together 0.75", "lift", "4 together"]), ["launchpad 50%", "", "launchpad"])
+
+    def test_without_animations(self):
+        self.assertEqual(self.states(["4 together 0.75", "lift", "4 together", "4 apart"], duration=0), ["launchpad 50%", "", "launchpad", ""])
+
+    def test_opened_by_the_dock(self):
+        self.assertEqual(self.states(["dock", "4 together", "4 apart", "dock", "4 apart 0.75", "lift"]),
+                         ["launchpad", "launchpad", "", "launchpad", "launchpad 50%", "launchpad"])
 
     def test_three_fingers(self):
         self.assertEqual(self.states(["3 up", "3 up", "3 down", "3 down", "3 down", "3 up"], workspace=self.app),
@@ -160,8 +213,8 @@ class GesturesTest(unittest.TestCase):
         self.assertEqual(self.states(["3 down"], workspace={"activeWindow": {"normalWindow": False, "dialog": False}}), [""])
 
     def test_without_the_standalone_dock(self):
-        self.assertEqual(self.states(["4 apart", "4 together", "4 together"], world={"dock": False}),
-                         ["desktop", "", "panel launcher"])
+        self.assertEqual(self.states(["4 apart", "4 together", "4 together 0.75", "lift", "4 together"], world={"dock": False}),
+                         ["desktop", "", "", "", "panel launcher"])
 
     def test_rows_of_desktops_stay_with_kwin(self):
         self.assertEqual(self.states(["3 up", "3 down", "4 together"], workspace={"desktopGridHeight": 2}),

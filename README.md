@@ -138,7 +138,7 @@ When an excluded app or one listed in `FullScreenClasses` (default: `virtualbox`
 | Three or four | Left or right | Changes the desktop | KWin |
 | Four | Up or down | Overview, desktop grid | KWin |
 
-`--apply` turns PacOS Gestures on. Otherwise do so in System Settings › Window Management › KWin Scripts, where it can also be turned off. The gestures of PacOS act when the fingers leave the touchpad; those of KWin follow the fingers. They need Wayland and a touchpad that tells four fingers apart. With desktops in several rows, three fingers up and down stay with KWin, which moves between the rows. Without the standalone Dock, pinching opens the launcher of the Plasma panel.
+`--apply` turns PacOS Gestures on. Otherwise do so in System Settings › Window Management › KWin Scripts, where it can also be turned off. The launchpad follows the fingers: it draws together into its place as they do and spreads out again with them. That size comes from PacOS Motion; without it the launchpad only fades. The other gestures of PacOS act when the fingers leave the touchpad; those of KWin follow the fingers. They need Wayland and a touchpad that tells four fingers apart. With desktops in several rows, three fingers up and down stay with KWin, which moves between the rows. Without the standalone Dock, pinching opens the launcher of the Plasma panel.
 
 macOS differs in three points that KWin does not allow for: four fingers down show the desktop grid there is in KWin instead of the app's windows, two fingers from the right edge do not open the notifications, and there is no dragging with three fingers.
 
