@@ -1,5 +1,5 @@
 pkgbase = pacos
-	pkgdesc = Modular macOS-inspired desktop for KDE Plasma 6: Dock, launchpad, top bar, Spaces and frosted glass
+	pkgdesc = Modular macOS-inspired desktop for KDE Plasma 6: Dock, app grid, top bar, workspaces and frosted glass
 	pkgver = 0.3.0
 	pkgrel = 1
 	url = https://github.com/AlanShadow931/PacOS

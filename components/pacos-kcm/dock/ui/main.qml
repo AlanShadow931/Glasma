@@ -64,7 +64,7 @@ KCM.SimpleKCM {
         QQC2.ComboBox {
             Kirigami.FormData.label: i18nd("pacos", "Visibility:")
             model: [
-                i18nd("pacos", "Hide only on a Space"),
+                i18nd("pacos", "Hide only on a dedicated workspace"),
                 i18nd("pacos", "Always show"),
                 i18nd("pacos", "Automatically hide and show")
             ]
@@ -90,7 +90,7 @@ KCM.SimpleKCM {
             onToggled: kcm.set("showIndicators", checked ? 1 : 0)
         }
 
-        // In the launchpad as well.
+        // In the app grid as well.
         QQC2.CheckBox {
             text: i18nd("pacos", "Give all app icons the same shape")
             checked: kcm.values.iconPlates === 1
@@ -128,7 +128,7 @@ KCM.SimpleKCM {
         }
 
         QQC2.CheckBox {
-            Kirigami.FormData.label: i18nd("pacos", "Launchpad:")
+            Kirigami.FormData.label: i18nd("pacos", "App Grid:")
             text: i18nd("pacos", "Group apps by category")
             checked: kcm.values.launcherCategories === 1
             onToggled: kcm.set("launcherCategories", checked ? 1 : 0)

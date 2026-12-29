@@ -112,10 +112,10 @@ int DockConfig::glassHighlight() const
     return std::clamp(m_group.readEntry("glassHighlight", 100), 0, 200);
 }
 
-QString DockConfig::spacePrefix() const
+QString DockConfig::workspacePrefix() const
 {
-    const KConfigGroup group(KSharedConfig::openConfig(QStringLiteral("kwinrc")), QStringLiteral("Script-pacos-spaces"));
-    return group.readEntry("SpacePrefix", QString());
+    const KConfigGroup group(KSharedConfig::openConfig(QStringLiteral("kwinrc")), QStringLiteral("Script-pacos-workspaces"));
+    return group.readEntry("WorkspacePrefix", QString());
 }
 
 void DockConfig::openSettings() const
@@ -329,9 +329,9 @@ void DockConfig::setMagnificationSize(int size)
 
 QString DockConfig::visibility() const
 {
-    const QString value = m_group.readEntry("visibility", QStringLiteral("spaces"));
-    static const QStringList modes = {QStringLiteral("spaces"), QStringLiteral("always"), QStringLiteral("autohide")};
-    return modes.contains(value) ? value : QStringLiteral("spaces");
+    const QString value = m_group.readEntry("visibility", QStringLiteral("workspaces"));
+    static const QStringList modes = {QStringLiteral("workspaces"), QStringLiteral("always"), QStringLiteral("autohide")};
+    return modes.contains(value) ? value : QStringLiteral("workspaces");
 }
 
 void DockConfig::setVisibility(const QString &visibility)

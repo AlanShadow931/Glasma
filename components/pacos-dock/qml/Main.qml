@@ -30,9 +30,9 @@ Window {
     // KWin types layer surfaces by scope: "dock" keeps the Dock out of Show
     // Desktop, Overview and window rules meant for normal windows.
     LayerShell.Window.scope: "dock"
-    // Above the full-screen launchpad while it is open, so apps can be
+    // Above the full-screen app grid while it is open, so apps can be
     // dragged from it onto the Dock, and above the downloads.
-    LayerShell.Window.layer: launchpad.visible || downloads.visible ? LayerShell.Window.LayerOverlay : LayerShell.Window.LayerTop
+    LayerShell.Window.layer: appGrid.visible || downloads.visible ? LayerShell.Window.LayerOverlay : LayerShell.Window.LayerTop
     LayerShell.Window.anchors: dock.edge === "left"
         ? LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
         : dock.edge === "right"
@@ -40,7 +40,7 @@ Window {
         : LayerShell.Window.AnchorBottom | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
     // A shown Dock keeps windows clear of the plate: maximized windows end
-    // at its edge. On a Spaces desktop the window gets the whole screen.
+    // at its edge. On a Workspaces desktop the window gets the whole screen.
     // Beside the screen another surface does so, the one below; this one then
     // goes from top to bottom, whatever panels there are.
     LayerShell.Window.exclusionZone: dock.vertical ? -1 : dock.reserves ? dock.reservedHeight : 0
@@ -173,26 +173,26 @@ Window {
             + Math.max(DockConfig.iconSize, DockConfig.magnificationSize))
 
         // ---- visibility -----------------------------------------------------
-        // PacOS Spaces (a KWin script) moves a maximized window to a desktop
+        // PacOS Workspaces (a KWin script) moves a maximized window to a desktop
         // of its own named with this prefix. There the Dock steps aside and
         // comes back while the pointer is on the screen edge; elsewhere it
         // stays up.
-        // Every name the PacOS Spaces script may have given a Space.
-        readonly property var spacePrefixes: ["獨享 · ", "独享 · ", "Space · "]
-            .concat(DockConfig.spacePrefix ? [DockConfig.spacePrefix] : [])
-        readonly property bool onSpace: {
+        // Every name the script may have given one, up to 0.3.0 "Space".
+        readonly property var workspacePrefixes: ["獨享 · ", "独享 · ", "Workspace · ", "Space · "]
+            .concat(DockConfig.workspacePrefix ? [DockConfig.workspacePrefix] : [])
+        readonly property bool onWorkspace: {
             const i = desktops.desktopIds.indexOf(desktops.currentDesktop)
             const name = String(i >= 0 ? desktops.desktopNames[i] || "" : "")
-            return i >= 0 && spacePrefixes.some(p => name.startsWith(p))
+            return i >= 0 && workspacePrefixes.some(p => name.startsWith(p))
         }
         readonly property bool covered: DockConfig.visibility === "autohide"
-            || (DockConfig.visibility === "spaces" && onSpace)
+            || (DockConfig.visibility === "workspaces" && onWorkspace)
         readonly property bool reserves: DockConfig.visibility === "always"
-            || (DockConfig.visibility === "spaces" && !onSpace)
+            || (DockConfig.visibility === "workspaces" && !onWorkspace)
         property bool revealed: true
         readonly property bool shown: slide.y === 0
         readonly property bool keepOpen: hover.hovered || hoveredTile !== null || contextMenu !== null
-            || dragging || settling || dropping || launchpad.visible || downloads.visible
+            || dragging || settling || dropping || appGrid.visible || downloads.visible
         function updateRevealed() {
             if (keepOpen || !covered) {
                 hideDelay.stop()
@@ -829,8 +829,8 @@ Window {
         }
         Component.onCompleted: { recentDelay.restart(); updateRevealed(); orderWindows() }
 
-        Launchpad {
-            id: launchpad
+        AppGrid {
+            id: appGrid
             dock: dock
         }
         Downloads {
@@ -963,14 +963,14 @@ Window {
             }
             Tile {
                 slotIndex: 0
-                iconSource: Qt.resolvedUrl("launchpad.svg")
+                iconSource: Qt.resolvedUrl("appgrid.svg")
                 id: launcherTile
-                label: i18n("Launchpad")
+                label: i18n("App Grid")
                 onActivate: (button, px, py) => {
                     if (button === Qt.RightButton)
                         dock.openContextMenu(launcherMenu, launcherTile, px, py)
                     else
-                        launchpad.toggle()
+                        appGrid.toggle()
                 }
                 Extras.Menu {
                     id: launcherMenu
@@ -1155,7 +1155,7 @@ Window {
                     if (button === Qt.RightButton) {
                         dock.openContextMenu(downloadsMenu, downloadsTile, px, py)
                     } else {
-                        launchpad.visible = false
+                        appGrid.visible = false
                         downloads.toggle()
                     }
                 }
@@ -1241,7 +1241,7 @@ Window {
                         icon: "trash-empty"
                         enabled: Trash.full
                         onClicked: {
-                            launchpad.visible = false
+                            appGrid.visible = false
                             downloads.close()
                             emptyTrash.ask()
                         }

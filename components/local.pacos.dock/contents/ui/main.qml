@@ -734,8 +734,8 @@ PlasmoidItem {
         Tile {
             id: launcher
             slotIndex: 0
-            iconSource: Qt.resolvedUrl("../images/launchpad.svg")
-            label: i18nd("pacos", "Launchpad")
+            iconSource: Qt.resolvedUrl("../images/appgrid.svg")
+            label: i18nd("pacos", "App Grid")
             onActivate: dock.toggleLauncher()
         }
         Repeater {

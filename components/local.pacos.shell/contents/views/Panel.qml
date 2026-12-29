@@ -5,8 +5,8 @@
 
     SPDX-License-Identifier: GPL-2.0-or-later
 
-    Modified for PacOS: derived from Plasma Desktop's views/Panel.qml
-    (plasma-workspace); changed in 2026 for edge reveal, blur and Dock layout.
+    Modified for PacOS on 2026-12-19: edge reveal, blur and Dock layout.
+    Derived from views/Panel.qml of Plasma Desktop (plasma-desktop).
 */
 
 import QtQuick

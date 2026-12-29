@@ -1,8 +1,11 @@
 /*
     SPDX-FileCopyrightText: 2013-2015 Eike Hein <hein@kde.org>
-    SPDX-FileCopyrightText: 2026 Asomya
+    SPDX-FileCopyrightText: 2026 AlanShadow931 (PacOS modifications)
 
     SPDX-License-Identifier: GPL-2.0-or-later
+
+    Modified for PacOS on 2026-12-21: one list, without search and favorites.
+    Derived from Kicker, the Application Menu of Plasma 6.3 (plasma-desktop).
 */
 
 import QtQuick

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The Frosted Glass page: how see-through the Dock and launchpad glass is,
+// The Frosted Glass page: how see-through the Dock and app grid glass is,
 // and how much light it catches.
 #include "pacoskcm.h"
 

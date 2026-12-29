@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // The touchpad gestures of macOS that KWin has nothing for. A gesture made the
 // other way round takes back what the first one did, as on macOS:
-//   thumb and three fingers together: the launchpad, or the windows back
-//   thumb and three fingers apart: the desktop, or the launchpad closed
+//   thumb and three fingers together: the app grid, or the windows back
+//   thumb and three fingers apart: the desktop, or the app grid closed
 //   three fingers up: the overview, or an app's windows put back
 //   three fingers down: the windows of the active app, or the overview closed
 // KWin's own gestures stay: three or four fingers sideways change the desktop,
@@ -76,14 +76,14 @@ Item {
         }
     }
     DBusCall {
-        id: openLaunchpad
+        id: openAppGrid
         service: "local.pacos.dock"
-        path: "/Launchpad"
-        dbusInterface: "local.pacos.dock.Launchpad"
+        path: "/AppGrid"
+        dbusInterface: "local.pacos.dock.AppGrid"
         method: "open"
         // The Dock is a Plasma panel here, or there is none.
         onFailed: {
-            launchpad.reset()
+            appGrid.reset()
             if (hand.does === "open") hand.decide("panel launcher")
         }
     }
@@ -95,20 +95,20 @@ Item {
         method: "activateLauncherMenu"
     }
     DBusCall {
-        id: closeLaunchpad
+        id: closeAppGrid
         service: "local.pacos.dock"
-        path: "/Launchpad"
-        dbusInterface: "local.pacos.dock.Launchpad"
+        path: "/AppGrid"
+        dbusInterface: "local.pacos.dock.AppGrid"
         method: "close"
     }
 
     function overviewIn(active) { return active.indexOf("overview") !== -1 }
     function windowsIn(active) { return active.indexOf("windowview") !== -1 }
 
-    // The launchpad between open and closed. How solid it is says how far it
+    // The app grid between open and closed. How solid it is says how far it
     // is; PacOS Motion gives it the size that goes with that.
     Item {
-        id: launchpad
+        id: appGrid
         property var window: null
         // Asked for here, but not there yet.
         property bool awaited: false
@@ -134,7 +134,7 @@ Item {
             if (there) return
             awaited = true
             shown = 0
-            openLaunchpad.call()
+            openAppGrid.call()
         }
         function lead(to) {
             if (!there) return
@@ -148,7 +148,7 @@ Item {
             arrive()
         }
         function arrive() {
-            if (window && leaving && shown === 0) closeLaunchpad.call()
+            if (window && leaving && shown === 0) closeAppGrid.call()
         }
         function reset() {
             window = null
@@ -159,26 +159,26 @@ Item {
         Connections {
             target: Workspace
             function onWindowAdded(window) {
-                if (!launchpad.isIt(window)) return
+                if (!appGrid.isIt(window)) return
                 // Opened another way, it is all there at once.
-                if (!launchpad.awaited) launchpad.reset()
-                launchpad.window = window
-                launchpad.awaited = false
-                launchpad.apply()
-                launchpad.arrive()
+                if (!appGrid.awaited) appGrid.reset()
+                appGrid.window = window
+                appGrid.awaited = false
+                appGrid.apply()
+                appGrid.arrive()
             }
             function onWindowRemoved(window) {
-                if (window === launchpad.window) launchpad.reset()
+                if (window === appGrid.window) appGrid.reset()
             }
         }
         // Waits for the window, so that none of the way is lost.
         FrameAnimation {
-            running: launchpad.window !== null && launchpad.shown !== launchpad.goal
+            running: appGrid.window !== null && appGrid.shown !== appGrid.goal
             onTriggered: {
-                const speed = Kirigami.Units.longDuration / 200, pace = speed * (launchpad.led ? 0.035 : 0.06)
-                const left = pace > 0 ? (launchpad.goal - launchpad.shown) * Math.exp(-frameTime / pace) : 0
-                launchpad.shown = Math.abs(left) < 0.004 ? launchpad.goal : launchpad.goal - left
-                launchpad.arrive()
+                const speed = Kirigami.Units.longDuration / 200, pace = speed * (appGrid.led ? 0.035 : 0.06)
+                const left = pace > 0 ? (appGrid.goal - appGrid.shown) * Math.exp(-frameTime / pace) : 0
+                appGrid.shown = Math.abs(left) < 0.004 ? appGrid.goal : appGrid.goal - left
+                appGrid.arrive()
             }
         }
     }
@@ -205,8 +205,8 @@ Item {
             follow()
         }
         function follow() {
-            if (does === "open") launchpad.lead(way)
-            else if (does === "close") launchpad.lead(1 - way)
+            if (does === "open") appGrid.lead(way)
+            else if (does === "close") appGrid.lead(1 - way)
         }
         function lift(far) {
             if (!down) return
@@ -215,8 +215,8 @@ Item {
             if (does) act()
         }
         function find(together, turn) {
-            if (launchpad.there && !(together && launchpad.leaving)) {
-                decide(together || launchpad.leaving ? "nothing" : "close")
+            if (appGrid.there && !(together && appGrid.leaving)) {
+                decide(together || appGrid.leaving ? "nothing" : "close")
                 return
             }
             desktopShown.ask(shown => effects.ask(active => {
@@ -228,13 +228,13 @@ Item {
         }
         function decide(what) {
             does = what
-            if (what === "open") launchpad.open()
+            if (what === "open") appGrid.open()
             if (down) follow()
             else act()
         }
         function act() {
-            if (does === "open") launchpad.letGo(done ? 1 : 0)
-            else if (does === "close") launchpad.letGo(done ? 0 : 1)
+            if (does === "open") appGrid.letGo(done ? 1 : 0)
+            else if (does === "close") appGrid.letGo(done ? 0 : 1)
             else if (does === "windows back" && done) showDesktop.show(false)
             else if (does === "desktop" && done) showDesktop.show(true)
             else if (does === "panel launcher" && done) panelLauncher.call()

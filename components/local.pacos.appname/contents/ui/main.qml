@@ -76,17 +76,17 @@ PlasmoidItem {
         }
         onObjectRemoved: root.updatePanelPopupOpen()
     }
-    // The PacOS Dock's launchpad is a separate program: it owns this D-Bus
+    // The PacOS Dock's app grid is a separate program: it owns this D-Bus
     // name while it is open.
     DBus.DBusServiceWatcher {
-        id: launchpadWatcher
+        id: appGridWatcher
         busType: DBus.BusType.Session
-        watchedService: "local.pacos.Launchpad"
+        watchedService: "local.pacos.AppGrid"
         onRegisteredChanged: root.updatePanelPopupOpen()
     }
     property bool panelPopupOpen: false
     function updatePanelPopupOpen() {
-        let open = launchpadWatcher.registered;
+        let open = appGridWatcher.registered;
         for (let i = 0; i < panelPopups.count; ++i) {
             const entry = panelPopups.objectAt(i);
             if (entry && entry.open) {

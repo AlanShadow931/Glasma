@@ -15,14 +15,14 @@ Window {
     required property Item dock
     color: "transparent"
     visible: false
-    title: i18n("Launchpad")
-    // main.cpp owns the local.pacos.Launchpad D-Bus name while this is
+    title: i18n("App Grid")
+    // main.cpp owns the local.pacos.AppGrid D-Bus name while this is
     // open, so the App name widget in the top bar keeps the last app.
-    objectName: "pacosLaunchpad"
+    objectName: "pacosAppGrid"
 
     // Full screen, under the Dock, which rises above it while it is open
     // so apps can be dragged onto it.
-    LayerShell.Window.scope: "pacos-launchpad"
+    LayerShell.Window.scope: "pacos-appgrid"
     LayerShell.Window.layer: LayerShell.Window.LayerTop
     LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
         | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
@@ -59,7 +59,7 @@ Window {
                        Kirigami.Theme.backgroundColor.b, DockConfig.glassOpacity / 100)
         readonly property real inset: Math.round(radius / 2)
 
-        // Always on: switching it off as the launchpad closed left KWin's
+        // Always on: switching it off as the app grid closed left KWin's
         // closing fade without blur, a clear panel for a moment.
         WindowBlur {
             anchors.fill: parent

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Modified for PacOS on 2026-12-21: only the settings PacOS System Menu uses.
+     Derived from Kicker, the Application Menu of Plasma 6.3 (plasma-desktop),
+     GPL-2.0-or-later. -->
 <kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0

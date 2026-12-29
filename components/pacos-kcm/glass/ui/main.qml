@@ -43,7 +43,7 @@ KCM.SimpleKCM {
             Layout.maximumWidth: Kirigami.Units.gridUnit * 22
             wrapMode: Text.Wrap
             opacity: 0.7
-            text: i18nd("pacos", "Applies to the Dock and the launchpad as soon as you click Apply.")
+            text: i18nd("pacos", "Applies to the Dock and the app grid as soon as you click Apply.")
         }
     }
 }

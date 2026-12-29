@@ -4,7 +4,7 @@
 
     virtualbox-launcher.py DATA_HOME
 
-When the work area changes, as it does when a Space opens or closes, VirtualBox
+When the work area changes, as it does when a workspace opens or closes, VirtualBox
 measures it with a hidden window. It cuts all signals of the one before, also
 the signal by which Qt forgets that window's accessibility data, so with
 accessibility on a later window at the same address gets the data of a deleted
@@ -56,8 +56,8 @@ if __name__ == "__main__":
     folders = (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":")
     done = update(sys.argv[1], [folder for folder in folders if folder])
     if done == "written":
-        print("VirtualBox: added a launcher that keeps it from crashing when a Space opens or closes."
+        print("VirtualBox: added a launcher that keeps it from crashing when a workspace opens or closes."
               " It counts once VirtualBox and all its VMs were closed.")
     elif done == "kept":
-        print(f"VirtualBox: left your own {NAME} alone. To keep VirtualBox from crashing when a Space opens"
+        print(f"VirtualBox: left your own {NAME} alone. To keep VirtualBox from crashing when a workspace opens"
               f" or closes, begin its Exec lines with: {SETTING}")

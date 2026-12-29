@@ -31,8 +31,8 @@ class IconsTest(unittest.TestCase):
                 drawn = {f.name: f.read_text() for f in (Path(out) / kind).iterdir()}
                 kept = {f.name: f.read_text() for f in (icons / kind).iterdir()}
                 self.assertEqual(drawn, kept)
-        launchpad = root / "components/local.pacos.dock/contents/images/launchpad.svg"
-        self.assertEqual(launchpad.read_text(), (icons / "apps/pacos-launchpad.svg").read_text())
+        app_grid = root / "components/local.pacos.dock/contents/images/appgrid.svg"
+        self.assertEqual(app_grid.read_text(), (icons / "apps/pacos-appgrid.svg").read_text())
 
     def test_icons_are_flat(self):
         for file in icons.glob("*/*.svg"):

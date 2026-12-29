@@ -1,10 +1,12 @@
 /*
     SPDX-FileCopyrightText: 2014 Eike Hein <hein@kde.org>
+    SPDX-FileCopyrightText: 2026 AlanShadow931 (PacOS modifications)
 
     SPDX-License-Identifier: GPL-2.0-or-later
-*/
 
-// The icon part of Kicker's settings page (Plasma 6.3).
+    Modified for PacOS on 2026-12-21: only the icon part of the settings page.
+    Derived from Kicker, the Application Menu of Plasma 6.3 (plasma-desktop).
+*/
 
 import QtQuick
 import QtQuick.Controls as QQC2

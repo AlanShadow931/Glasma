@@ -3,6 +3,9 @@
     SPDX-FileCopyrightText: 2026 PacOS contributors
 
     SPDX-License-Identifier: GPL-2.0-or-later
+
+    Modified for PacOS on 2026-12-19: buttons on the left and round corners.
+    Derived from the Plastik decoration of KWin.
 */
 import QtQuick
 import org.kde.kwin.decoration

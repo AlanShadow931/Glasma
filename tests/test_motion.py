@@ -40,9 +40,9 @@ class MotionTest(unittest.TestCase):
             self.assertLess(float(start), 1)
             self.assertLess(int(fade), int(time) / 2)
 
-    def test_the_launchpad_moves_like_the_fingers(self):
+    def test_the_app_grid_moves_like_the_fingers(self):
         # Together to open it, apart to close it, and as far either way.
-        start, end = re.search(r"launchpad: \{\n +open: \{ from: ([\d.]+),.*\n +close: \{ to: ([\d.]+),", script("pacos-motion")).groups()
+        start, end = re.search(r"appGrid: \{\n +open: \{ from: ([\d.]+),.*\n +close: \{ to: ([\d.]+),", script("pacos-motion")).groups()
         self.assertGreater(float(start), 1)
         self.assertEqual(start, end)
 

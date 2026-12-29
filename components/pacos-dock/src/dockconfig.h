@@ -22,8 +22,8 @@ class DockConfig : public QObject
     Q_PROPERTY(QStringList launchers READ launchers WRITE setLaunchers NOTIFY launchersChanged)
     Q_PROPERTY(int iconSize READ iconSize WRITE setIconSize NOTIFY iconSizeChanged)
     Q_PROPERTY(int magnificationSize READ magnificationSize WRITE setMagnificationSize NOTIFY magnificationSizeChanged)
-    // "spaces": shown, with windows kept clear of it, except on a PacOS
-    // Spaces desktop (a maximized window's own desktop), where it hides;
+    // "workspaces": shown, with windows kept clear of it, except on a PacOS
+    // Workspaces desktop (a maximized window's own desktop), where it hides;
     // "always": shown everywhere; "autohide": hidden until the pointer
     // reaches the screen edge.
     Q_PROPERTY(QString visibility READ visibility WRITE setVisibility NOTIFY visibilityChanged)
@@ -41,18 +41,18 @@ class DockConfig : public QObject
     Q_PROPERTY(bool minimizeToIcon READ minimizeToIcon NOTIFY minimizeToIconChanged)
     // A dot under the icon of each open app.
     Q_PROPERTY(bool showIndicators READ showIndicators NOTIFY showIndicatorsChanged)
-    // App icons on plates of the PacOS icons' shape, in the Dock and the launchpad.
+    // App icons on plates of the PacOS icons' shape, in the Dock and the app grid.
     Q_PROPERTY(bool iconPlates READ iconPlates NOTIFY iconPlatesChanged)
-    // Opacity of the Dock and launchpad glass, in percent (20-100).
+    // Opacity of the Dock and app grid glass, in percent (20-100).
     Q_PROPERTY(int glassOpacity READ glassOpacity WRITE setGlassOpacity NOTIFY glassOpacityChanged)
     // Strength of the frosted glass sheen and light rim, in percent (0-200).
     Q_PROPERTY(int glassHighlight READ glassHighlight NOTIFY glassHighlightChanged)
     // Corner radius of the PacOS window decoration (pacosdecorationrc), so
-    // the launchpad's corners match the windows'. Follows changes to that file.
+    // the app grid's corners match the windows'. Follows changes to that file.
     Q_PROPERTY(int cornerRadius READ cornerRadius NOTIFY cornerRadiusChanged)
-    // Name prefix of PacOS Spaces desktops, as install.sh set it for the
-    // PacOS Spaces script in kwinrc.
-    Q_PROPERTY(QString spacePrefix READ spacePrefix CONSTANT)
+    // Name prefix of PacOS Workspaces desktops, as install.sh set it for the
+    // PacOS Workspaces script in kwinrc.
+    Q_PROPERTY(QString workspacePrefix READ workspacePrefix CONSTANT)
 
 public:
     explicit DockConfig(QObject *parent = nullptr);
@@ -79,7 +79,7 @@ public:
     void setGlassOpacity(int opacity);
     int glassHighlight() const;
     int cornerRadius() const;
-    QString spacePrefix() const;
+    QString workspacePrefix() const;
     // Opens the Dock page of System Settings.
     Q_INVOKABLE void openSettings() const;
     // Starts an app from its launcher URL (applications:<id>.desktop or a

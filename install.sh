@@ -68,17 +68,34 @@ install_package() {
     fi
 }
 
-# KWin scripts cannot translate: name PacOS Spaces desktops for the language
+# Up to 0.3.0 PacOS Workspaces was called PacOS Spaces. The user's settings and
+# whether it is on move to the new name, unless they are there already.
+move_setting() { # old group, old key, new group, new key
+    local value
+    value=$(kreadconfig6 --file kwinrc --group "$1" --key "$2" --default '(unset)')
+    [[ "$value" != '(unset)' ]] || return 0
+    if [[ $(kreadconfig6 --file kwinrc --group "$3" --key "$4" --default '(unset)') == '(unset)' ]]; then
+        kwriteconfig6 --file kwinrc --group "$3" --key "$4" "$value"
+    fi
+    kwriteconfig6 --file kwinrc --group "$1" --key "$2" --delete
+}
+for key in ExcludedClasses FullScreenClasses; do
+    move_setting Script-pacos-spaces "$key" Script-pacos-workspaces "$key"
+done
+kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key SpacePrefix --delete
+move_setting Plugins pacos-spacesEnabled Plugins pacos-workspacesEnabled
+
+# KWin scripts cannot translate: name PacOS Workspaces desktops for the language
 # Plasma uses.
 language=$(kreadconfig6 --file plasma-localerc --group Translations --key LANGUAGE 2>/dev/null || true)
 language=${language:-${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}}
 case ${language%%:*} in
-    zh_TW*|zh_HK*|zh_MO*) space_prefix='獨享 · ' ;;
-    zh*) space_prefix='独享 · ' ;;
-    *) space_prefix='Space · ' ;;
+    zh_TW*|zh_HK*|zh_MO*) workspace_prefix='獨享 · ' ;;
+    zh*) workspace_prefix='独享 · ' ;;
+    *) workspace_prefix='Workspace · ' ;;
 esac
-kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key SpacePrefix "$space_prefix"
-# VirtualBox, if it is installed, crashes when a Space opens or closes.
+kwriteconfig6 --file kwinrc --group Script-pacos-workspaces --key WorkspacePrefix "$workspace_prefix"
+# VirtualBox, if it is installed, crashes when a workspace opens or closes.
 python3 "$root/scripts/virtualbox-launcher.py" "$data"
 
 if $system; then
@@ -87,7 +104,7 @@ if $system; then
     sysdata=/usr/share
     stale=()
     for path in plasma/plasmoids/local.pacos.dock plasma/shells/local.pacos.shell \
-        plasma/look-and-feel/local.pacos.desktop kwin/scripts/pacos-spaces kwin/scripts/pacos-gestures kwin/effects/pacos-motion kwin/effects/pacos-genie \
+        plasma/look-and-feel/local.pacos.desktop kwin/scripts/pacos-spaces kwin/scripts/pacos-workspaces kwin/scripts/pacos-gestures kwin/effects/pacos-motion kwin/effects/pacos-genie \
         plasma/desktoptheme/pacos-glass \
         color-schemes/PacOSDark.colors color-schemes/PacOSLight.colors union/styles/pacos \
         icons/PacOS-Dark icons/PacOS-Light; do
@@ -134,7 +151,10 @@ else
     else
         install_package Plasma/Shell local.pacos.shell plasma/shells "$root/components/local.pacos.shell"
     fi
-    install_package KWin/Script pacos-spaces kwin/scripts "$root/components/pacos-spaces"
+    install_package KWin/Script pacos-workspaces kwin/scripts "$root/components/pacos-workspaces"
+    if [[ -d "$data/kwin/scripts/pacos-spaces" ]]; then
+        kpackagetool6 --type KWin/Script --remove pacos-spaces
+    fi
     # KWin keeps the gestures it has read, so an upgrade counts at the next login.
     install_package KWin/Script pacos-gestures kwin/scripts "$root/components/pacos-gestures"
     # The window animations, for System Settings › Animations. One that is in
@@ -344,6 +364,21 @@ if [[ -z "$theme" ]]; then
     [[ "$theme" == local.pacos.light.desktop ]] || theme=local.pacos.desktop
 fi
 
+load_workspaces() {
+    if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded pacos-workspaces) == true ]]; then
+        qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript pacos-workspaces >/dev/null
+    fi
+    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$sysdata/kwin/scripts/pacos-workspaces/contents/code/main.js" pacos-workspaces >/dev/null
+    # Starts the other scripts that are turned on as well, such as PacOS Gestures.
+    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start >/dev/null
+}
+# Still running under its old name: the new one takes over at once, with the
+# desktops that are there.
+if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded pacos-spaces 2>/dev/null) == true ]]; then
+    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript pacos-spaces >/dev/null
+    $apply || load_workspaces
+fi
+
 disable_legacy_script() {
     # Disable and unload the old script before enabling its replacement.
     kwriteconfig6 --file kwinrc --group Plugins --key asomya-spacesEnabled false
@@ -438,7 +473,7 @@ if $apply; then
     if $inner_corners && ! $native_decoration; then
         kwriteconfig6 --file kwinrc --group Plugins --key pacosinnerEnabled true
     fi
-    kwriteconfig6 --file kwinrc --group Plugins --key pacos-spacesEnabled true
+    kwriteconfig6 --file kwinrc --group Plugins --key pacos-workspacesEnabled true
     kwriteconfig6 --file kwinrc --group Plugins --key pacos-gesturesEnabled true
     kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
     # PacOS Motion opens and closes windows and PacOS Genie minimizes them, in
@@ -466,12 +501,7 @@ if $apply; then
     for effect in pacos-motion pacos-genie; do
         qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect "$effect" >/dev/null
     done
-    if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded pacos-spaces) == true ]]; then
-        qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript pacos-spaces >/dev/null
-    fi
-    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$sysdata/kwin/scripts/pacos-spaces/contents/code/main.js" pacos-spaces >/dev/null
-    # Starts the other scripts that are turned on as well, such as PacOS Gestures.
-    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start >/dev/null
+    load_workspaces
 
     if $standalone_dock; then
         # Start the Dock first: on its first run it copies the Plasma Dock's

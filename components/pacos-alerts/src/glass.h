@@ -15,7 +15,7 @@ struct Glass {
     static Glass current();
 };
 
-// Draws the glass of the Dock and launchpad (FrostedSheen.qml) in a colour.
+// Draws the glass of the Dock and app grid (FrostedSheen.qml) in a colour.
 void paintGlass(QPainter *painter, const QRectF &rect, const QColor &color, const Glass &glass, int radius);
 // Blurs what is behind the window, within its rounded corners.
 void blurBehind(QWindow *window, int radius);

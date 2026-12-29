@@ -7,20 +7,20 @@ import tempfile
 import unittest
 from pathlib import Path
 
-source = Path(os.environ.get("SPACES_SCRIPT") or
-              Path(__file__).resolve().parents[1] / "components/pacos-spaces/contents/code/main.js")
+source = Path(os.environ.get("WORKSPACES_SCRIPT") or
+              Path(__file__).resolve().parents[1] / "components/pacos-workspaces/contents/code/main.js")
 qml = shutil.which("qml6") or shutil.which("qml", path="/usr/lib/qt6/bin")
 
 # Runs the script in a pretend KWin with one screen, whose panels are there on
-# every desktop but a Space, and with a clock that moves only when told to.
+# every desktop but a workspace, and with a clock that moves only when told to.
 script = """
 import QtQml
 QtObject {
     function signal() { const f = []; return {connect: g => f.push(g), emit: (...a) => f.slice().forEach(g => g(...a))} }
     function kwin() {
         const k = {now: 1000, timers: [], windows: [], list: [{name: "Desktop 1"}]}
-        const space = () => k.current.name.startsWith("Space")
-        const area = () => space() ? {x: 0, y: 0, width: 1920, height: 1080} : {x: 0, y: 30, width: 1920, height: 980}
+        const alone = () => k.current.name.startsWith("Workspace")
+        const area = () => alone() ? {x: 0, y: 0, width: 1920, height: 1080} : {x: 0, y: 30, width: 1920, height: 980}
         k.current = k.list[0]
         const ws = k.ws = {
             get desktops() { return k.list }, windowList: () => k.windows, activeWindow: null,
@@ -56,14 +56,14 @@ QtObject {
         }
         function QTimer() { this.timeout = signal(); this.stop = () => {}; this.start = ms => { this.at = k.now + ms; k.timers.push(this) } }
         new Function("workspace", "KWin", "readConfig", "callDBus", "QTimer", "Date", %s)(
-            ws, {ScreenArea: 0, MaximizeArea: 1}, (key, preset) => key === "SpacePrefix" ? "Space · " : preset, () => {}, QTimer, {now: () => k.now})
+            ws, {ScreenArea: 0, MaximizeArea: 1}, (key, preset) => key === "WorkspacePrefix" ? "Workspace · " : preset, () => {}, QTimer, {now: () => k.now})
         return k
     }
     function visit(first, last, delay) {
         const k = kwin(), w = k.open(first), out = {}
         if (last) { k.wait(delay); k.rename(w, last) }
         k.wait(2000)
-        out.space = k.current.name
+        out.desktop = k.current.name
         k.ws.currentDesktop = k.list[0]; k.wait(1000)
         out.away = w.frameGeometry.height
         k.ws.currentDesktop = w.desktops[0]; k.wait(1000)
@@ -83,7 +83,7 @@ QtObject {
 
 
 @unittest.skipUnless(qml, "Qt's qml tool is not installed")
-class SpacesTest(unittest.TestCase):
+class WorkspacesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         with tempfile.TemporaryDirectory() as folder:
@@ -97,19 +97,19 @@ class SpacesTest(unittest.TestCase):
             raise AssertionError(result.stderr)
         cls.result = json.loads(line.split("RESULT", 1)[1])
 
-    def check(self, name, space):
-        self.assertEqual(self.result[name], {"space": space, "away": 1080, "left": ["Desktop 1"]})
+    def check(self, name, desktop):
+        self.assertEqual(self.result[name], {"desktop": desktop, "away": 1080, "left": ["Desktop 1"]})
 
-    def test_a_window_keeps_its_size_while_its_space_is_left(self):
-        self.check("app", "Space · kate · 2")
+    def test_a_window_keeps_its_size_while_its_workspace_is_left(self):
+        self.check("app", "Workspace · kate · 2")
 
     # A VM's window opens under the name of VirtualBox's measuring window.
     def test_so_does_one_that_gets_its_name_after_it_opens(self):
-        self.check("vm", "Space · VirtualBox Machine · 2")
-        self.check("late", "Space · VirtualBox Machine · 2")
+        self.check("vm", "Workspace · VirtualBox Machine · 2")
+        self.check("late", "Workspace · VirtualBox Machine · 2")
 
-    def test_the_measuring_window_of_virtualbox_gets_no_space(self):
-        self.assertEqual(self.result["probe"]["space"], "Desktop 1")
+    def test_the_measuring_window_of_virtualbox_gets_no_workspace(self):
+        self.assertEqual(self.result["probe"]["desktop"], "Desktop 1")
 
 
 if __name__ == "__main__":

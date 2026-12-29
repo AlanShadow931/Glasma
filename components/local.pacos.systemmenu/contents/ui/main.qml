@@ -1,12 +1,15 @@
 /*
     SPDX-FileCopyrightText: 2014-2015 Eike Hein <hein@kde.org>
-    SPDX-FileCopyrightText: 2026 Asomya
+    SPDX-FileCopyrightText: 2026 AlanShadow931 (PacOS modifications)
 
     SPDX-License-Identifier: GPL-2.0-or-later
+
+    Modified for PacOS on 2026-12-21: the items of the PacOS System Menu.
+    Derived from Kicker, the Application Menu of Plasma 6.3 (plasma-desktop).
 */
 
-// PacOS System Menu: the macOS Apple menu, drawn with the cascading menus of
-// Plasma's Application Menu (Kicker, Plasma 6.3).
+// PacOS System Menu: a system menu in the style of macOS, drawn with the
+// cascading menus of Plasma's Application Menu.
 
 import QtQuick
 import QtQuick.Layouts

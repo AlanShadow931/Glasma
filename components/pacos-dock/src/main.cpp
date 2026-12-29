@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "glass.h"
-#include "launchpadcontrol.h"
+#include "appgridcontrol.h"
 
 #include <KLocalizedQmlContext>
 #include <KLocalizedString>
@@ -55,17 +55,17 @@ int main(int argc, char *argv[])
                 restore();
         });
     }
-    // Own a D-Bus name while the launchpad, the downloads or the question
+    // Own a D-Bus name while the app grid, the downloads or the question
     // before emptying the Trash are open. Their surfaces take the keyboard but
     // are no tasks, so the App name widget in the top bar would otherwise take
     // them for the desktop and name the file manager.
     QList<QWindow *> popups;
-    for (const QString &name : {QStringLiteral("pacosLaunchpad"), QStringLiteral("pacosDownloads"), QStringLiteral("pacosEmptyTrash")}) {
+    for (const QString &name : {QStringLiteral("pacosAppGrid"), QStringLiteral("pacosDownloads"), QStringLiteral("pacosEmptyTrash")}) {
         if (auto *popup = dock ? dock->findChild<QWindow *>(name) : nullptr)
             popups << popup;
     }
-    if (auto *launchpad = dock ? dock->findChild<QWindow *>(QStringLiteral("pacosLaunchpad")) : nullptr)
-        new LaunchpadControl(launchpad);
+    if (auto *appGrid = dock ? dock->findChild<QWindow *>(QStringLiteral("pacosAppGrid")) : nullptr)
+        new AppGridControl(appGrid);
     if (auto *alert = dock ? dock->findChild<QWindow *>(QStringLiteral("pacosEmptyTrash")) : nullptr) {
         QObject::connect(alert, &QWindow::visibleChanged, alert, [alert](bool visible) {
             if (visible)
@@ -74,11 +74,14 @@ int main(int argc, char *argv[])
     }
     for (QWindow *popup : std::as_const(popups)) {
         QObject::connect(popup, &QWindow::visibleChanged, popup, [popups] {
-            const QString name = QStringLiteral("local.pacos.Launchpad");
-            if (std::any_of(popups.cbegin(), popups.cend(), [](QWindow *popup) { return popup->isVisible(); }))
-                QDBusConnection::sessionBus().registerService(name);
-            else
-                QDBusConnection::sessionBus().unregisterService(name);
+            const bool open = std::any_of(popups.cbegin(), popups.cend(), [](QWindow *popup) { return popup->isVisible(); });
+            // The second is the name up to 0.3.0, for a top bar from before an upgrade.
+            for (const QString &name : {QStringLiteral("local.pacos.AppGrid"), QStringLiteral("local.pacos.Launchpad")}) {
+                if (open)
+                    QDBusConnection::sessionBus().registerService(name);
+                else
+                    QDBusConnection::sessionBus().unregisterService(name);
+            }
         });
     }
     return app.exec();

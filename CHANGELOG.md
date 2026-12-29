@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Two parts have new names: the launchpad is now the app grid, and PacOS Spaces is PacOS Workspaces. The installer moves your settings, such as `ExcludedClasses`, to the group `Script-pacos-workspaces` and removes the old script. With the package, run `pacos-setup` once more after the update.
+- Standalone Dock: over D-Bus the app grid is `/AppGrid` with the interface `local.pacos.dock.AppGrid`. `/Launchpad` and its interface still answer.
+- Licences and origins, corrected in NOTICE and in the files themselves: PacOS System Menu is GPL-2.0-or-later and derived from Plasma's Application Menu (Kicker); `Panel.qml` comes from plasma-desktop; every file changed from KDE's says so with the date; PacOS Frosted Glass names PacOS as its author and Breeze as its base.
+
 ## 0.3.0 (2026-12-29)
 
 - PacOS Motion: windows open and close with an animation like that of macOS. They grow into place and are solid early, and fade away quickly; question windows pop up. `--apply` turns it on; otherwise choose it in System Settings › Animations.

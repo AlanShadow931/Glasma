@@ -20,7 +20,7 @@ const motions = {
     },
     // Draws together into its place and spreads out again, as the fingers do
     // that open and close it on a touchpad.
-    launchpad: {
+    appGrid: {
         open: { from: 1.15, time: 280, curve: QEasingCurve.OutCubic, fade: 200 },
         close: { to: 1.15, time: 200, curve: QEasingCurve.OutQuad }
     }
@@ -51,15 +51,15 @@ function takesPart(window) {
 }
 
 // The one window of the standalone Dock that is as large as the screen.
-function isLaunchpad(window) {
+function isAppGrid(window) {
     const screen = window.screen.geometry;
     return window.windowClass == "pacos-dock pacos-dock" && window.normalWindow
         && window.width == screen.width && window.height == screen.height;
 }
 
 function motionOf(window) {
-    if (isLaunchpad(window)) {
-        return motions.launchpad;
+    if (isAppGrid(window)) {
+        return motions.appGrid;
     }
     return window.modal || window.dialog || window.windowClass.includes(passwords) ? motions.question : motions.window;
 }
@@ -77,8 +77,8 @@ function stop(window, name) {
     }
 }
 
-// With PacOS Gestures the fingers open and close the launchpad: it sets how
-// solid the launchpad is, and the size follows here.
+// With PacOS Gestures the fingers open and close the app grid: it sets how
+// solid the app grid is, and the size follows here.
 function followFingers(window) {
     stop(window, "pacosOpening");
     if (window.opacity == 1) {
@@ -95,12 +95,12 @@ function followFingers(window) {
         window: window,
         duration: steps,
         curve: QEasingCurve.Linear,
-        animations: [{ type: Effect.Scale, from: motions.launchpad.open.from, frozenTime: step }]
+        animations: [{ type: Effect.Scale, from: motions.appGrid.open.from, frozenTime: step }]
     });
 }
 
 effects.windowAdded.connect(window => {
-    if (isLaunchpad(window)) {
+    if (isAppGrid(window)) {
         window.windowOpacityChanged.connect(followFingers);
         if (window.opacity < 1) {
             followFingers(window);

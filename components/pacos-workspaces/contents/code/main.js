@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: MIT
 "use strict";
 const entries = [];
-// Spaces are desktops whose name starts with this prefix. KWin scripts cannot
+// Workspaces are desktops whose name starts with this prefix. KWin scripts cannot
 // translate, so install.sh writes the prefix for the system language; desktops
-// named with any known prefix are still recognised after a language change.
-const knownPrefixes = ["獨享 · ", "独享 · ", "Space · "];
-const prefix = String(readConfig("SpacePrefix", knownPrefixes[0]));
-function isSpaceName(name){ return name.startsWith(prefix) || knownPrefixes.some(p=>name.startsWith(p)); }
-function spaceOwnedBy(name, cls){ return [prefix].concat(knownPrefixes).some(p=>name.startsWith(p+cls+" · ")); }
+// named with any known prefix are still recognised after a language change, and
+// so is the one of PacOS up to 0.3.0, "Space".
+const knownPrefixes = ["獨享 · ", "独享 · ", "Workspace · ", "Space · "];
+const prefix = String(readConfig("WorkspacePrefix", knownPrefixes[0]));
+function isWorkspaceName(name){ return name.startsWith(prefix) || knownPrefixes.some(p=>name.startsWith(p)); }
+function workspaceOwnedBy(name, cls){ return [prefix].concat(knownPrefixes).some(p=>name.startsWith(p+cls+" · ")); }
 // Lists of apps: comma-separated window classes (case-insensitive, partial
 // match), set with
-// kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key ExcludedClasses.
+// kwriteconfig6 --file kwinrc --group Script-pacos-workspaces --key ExcludedClasses.
 function classList(key, preset){
     return String(readConfig(key, preset)).toLowerCase().split(",").map(c=>c.trim()).filter(c=>c.length>0);
 }
@@ -18,11 +19,11 @@ function inList(list, w){
     const ids=[String(w.resourceClass||""), String(w.resourceName||"")].map(c=>c.toLowerCase());
     return list.some(c=>ids.some(id=>id.indexOf(c)>=0));
 }
-// Apps that never get a Space or a work-area correction.
+// Apps that never get a workspace or a work-area correction.
 const excluded = classList("ExcludedClasses", "");
 function isExcluded(w){ return inList(excluded, w); }
 // VirtualBox measures the screen with a maximized window of its own whenever
-// the work area changes, so whenever a Space opens or closes. It is gone
+// the work area changes, so whenever a workspace opens or closes. It is gone
 // within milliseconds and is no window of the user's. Those have the classes
 // "VirtualBox Manager" and "VirtualBox Machine", but a VM's window opens under
 // the other name and gets its own a moment later. So ask only when something is
@@ -30,7 +31,7 @@ function isExcluded(w){ return inList(excluded, w); }
 function isProbe(w){ return /^virtualbox(vm)?$/i.test(String(w.resourceClass||"")); }
 // A full-screen app that takes the keyboard, such as a VM, gets a desktop of
 // its own so the user's desktop stays reachable; so does an excluded app. It
-// is not a Space: the Dock keeps its reserved strip and the panels stay.
+// is not a workspace: the Dock keeps its reserved strip and the panels stay.
 const staged = classList("FullScreenClasses", "virtualbox");
 function getsStage(w){ return isExcluded(w) || inList(staged, w); }
 const stagePrefix = "⛶ ";
@@ -50,7 +51,7 @@ function at(w,d) {return w.desktops.indexOf(d)>=0;}
 function exclusiveAt(d) {return entries.find(e=>e.d===d);}
 function ordinaryDesktop(e) {
     if(e && exists(e.home) && !exclusiveAt(e.home)) return e.home;
-    return workspace.desktops.find(d=>!exclusiveAt(d) && !isSpaceName(d.name) && !isStageName(d.name));
+    return workspace.desktops.find(d=>!exclusiveAt(d) && !isWorkspaceName(d.name) && !isStageName(d.name));
 }
 // Only the owner and its attached dialogs belong to an exclusive desktop.
 function routeWindow(w) {
@@ -60,7 +61,7 @@ function routeWindow(w) {
     const occupied=entries.find(e=>at(w,e.d));
     let destination=null;
     if(parent && !parent.onAllDesktops && parent.desktops.length>0) {
-        // A dialog follows its own parent, including a parent on another Space.
+        // A dialog follows its own parent, including a parent on another workspace.
         destination=parent.desktops.filter(exists);
     } else if(occupied && !parent && !w.transient && !w.skipTaskbar) {
         // Respect any already-assigned ordinary desktop. Otherwise return to
@@ -172,10 +173,10 @@ function keepInWorkArea(w) {
     if(x===g.x && y===g.y && width===g.width && height===g.height) return;
     w.frameGeometry={x:x,y:y,width:width,height:height};
 }
-// The panels come back on every desktop at once when the user leaves a Space,
+// The panels come back on every desktop at once when the user leaves a workspace,
 // so KWin fits its window to them again although they are not there, and once
 // more when the user returns; a VM changes its resolution each time. The window
-// of a Space keeps the size it has there instead.
+// of a workspace keeps the size it has there instead.
 function area(r) {return {x:r.x,y:r.y,width:r.width,height:r.height};}
 function sameArea(a,b) {return a.x===b.x && a.y===b.y && a.width===b.width && a.height===b.height;}
 function holdSize(w) {
@@ -195,7 +196,7 @@ function fitToArea(w) {
     const fit=area(workspace.clientArea(KWin.MaximizeArea,w));
     if(!sameArea(fit,area(w.frameGeometry))) w.frameGeometry=fit;
 }
-// Called on the way into a Space; the panels need a moment to go.
+// Called on the way into a workspace; the panels need a moment to go.
 function settle(e) {
     e.settled=Date.now()+settleTime;
     later(settleTime+50,function(){
@@ -222,7 +223,7 @@ function watch(w) {
             } else {
                 finish(record(w),"restore");
                 // A window that opened maximized has no earlier place, so KWin
-                // restores it within the work area of its Space, where the
+                // restores it within the work area of its workspace, where the
                 // panels were hidden: at the very top, under the top panel once
                 // it is back. Fix it after the panels have returned.
                 later(400,function(){if(alive) keepInWorkArea(w);});
@@ -238,7 +239,7 @@ function watch(w) {
             if(getsStage(w)) later(50,function(){if(alive && w.fullScreen) stage(w);});
         } else if(e && (e.stage || w.maximizeMode!==3)) {
             finish(e,"restore");
-            // It went full screen before it had a Space, and is maximized now.
+            // It went full screen before it had a workspace, and is maximized now.
             if(w.maximizeMode===3) later(50,function(){if(alive && w.maximizeMode===3) join(w);});
         }
     });
@@ -259,15 +260,15 @@ function watch(w) {
     });
 }
 // Recover dedicated desktops after a script reload.
-const fallbackHome=workspace.desktops.find(d=>!isSpaceName(d.name) && !isStageName(d.name));
+const fallbackHome=workspace.desktops.find(d=>!isWorkspaceName(d.name) && !isStageName(d.name));
 if(fallbackHome) workspace.desktops.forEach(d=>{
     if(isStageName(d.name)) {
         const owners=workspace.windowList().filter(w=>w.fullScreen && w.desktops.length===1 && at(w,d));
         if(owners.length===1) entries.push({w:owners[0],d:d,home:fallbackHome,name:d.name,stage:true});
         return;
     }
-    if(!isSpaceName(d.name)) return;
-    const candidates=workspace.windowList().filter(w=>w.normalWindow && w.desktops.length===1 && at(w,d) && w.maximizeMode===3 && spaceOwnedBy(d.name, (w.resourceClass||"App").slice(0,32)));
+    if(!isWorkspaceName(d.name)) return;
+    const candidates=workspace.windowList().filter(w=>w.normalWindow && w.desktops.length===1 && at(w,d) && w.maximizeMode===3 && workspaceOwnedBy(d.name, (w.resourceClass||"App").slice(0,32)));
     if(candidates.length===1) entries.push({w:candidates[0],d:d,home:fallbackHome,name:d.name,settled:Infinity});
 });
 if(exclusiveAt(current())) settle(exclusiveAt(current()));

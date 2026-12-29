@@ -103,8 +103,8 @@ def app(plate, *names):
 
 
 # ---- apps ---------------------------------------------------------------------
-@app(NAVY, "pacos-launchpad")
-def launchpad(i):
+@app(NAVY, "pacos-appgrid")
+def app_grid(i):
     for n, colour in enumerate(RAINBOW):
         i.fill(rounded(16 + 23 * (n % 3), 16 + 23 * (n // 3), 18, 18, 5.5), colour)
 
@@ -420,8 +420,8 @@ def main():
             (out / kind / f"{name}.svg").write_text(svg)
             for alias in aliases:
                 os.symlink(f"{name}.svg", out / kind / f"{alias}.svg")
-    if len(sys.argv) == 1:  # both Docks have the launchpad's icon built in
-        (components / "local.pacos.dock/contents/images/launchpad.svg").write_text(ICONS["apps"]["pacos-launchpad"][0])
+    if len(sys.argv) == 1:  # both Docks have the app grid's icon built in
+        (components / "local.pacos.dock/contents/images/appgrid.svg").write_text(ICONS["apps"]["pacos-appgrid"][0])
     print(f"{sum(len(icons) for icons in ICONS.values())} icons, "
           f"{sum(1 + len(a) for icons in ICONS.values() for _, a in icons.values())} names, in {out}")
 

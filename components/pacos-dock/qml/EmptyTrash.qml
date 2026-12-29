@@ -15,7 +15,7 @@ Window {
     visible: false
     title: i18n("Empty Trash")
     // main.cpp tells the App name widget while this is open, as it does for
-    // the launchpad.
+    // the app grid.
     objectName: "pacosEmptyTrash"
 
     // A layer surface, as a window of the Dock would show up in the Dock.

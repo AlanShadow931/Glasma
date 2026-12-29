@@ -11,7 +11,7 @@ Usage: pacos-setup [--reset-layout] [--light|--dark] [--qml-decoration] [--union
                    [--alerts|--no-alerts]
        pacos-setup --undo [--purge] [--restore BACKUP_DIR]
 
-Switches Plasma to the PacOS shell, global theme, window decoration, Spaces
+Switches Plasma to the PacOS shell, global theme, window decoration, workspaces
 and standalone Dock for this account, saving a backup of the settings first.
 --reset-layout recreates the top bar and Dock. --union-style also switches apps
 to the PacOS application style (Plasma 6.8 and later). --alerts draws the question

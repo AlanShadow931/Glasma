@@ -2,7 +2,7 @@
 pkgname=pacos
 pkgver=0.3.0
 pkgrel=1
-pkgdesc='Modular macOS-inspired desktop for KDE Plasma 6: Dock, launchpad, top bar, Spaces and frosted glass'
+pkgdesc='Modular macOS-inspired desktop for KDE Plasma 6: Dock, app grid, top bar, workspaces and frosted glass'
 arch=('x86_64')
 url='https://github.com/AlanShadow931/PacOS'
 license=('GPL-3.0-or-later' 'GPL-2.0-or-later' 'LGPL-2.1-or-later' 'LGPL-3.0-only' 'MIT')

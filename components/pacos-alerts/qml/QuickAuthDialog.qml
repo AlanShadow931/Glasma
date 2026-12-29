@@ -5,7 +5,8 @@
 // takes the place of the window of KDE's authentication agent (from which its
 // interface and behaviour are taken; GPL-2.0-or-later) inside that program,
 // which goes on doing everything else, the password included. The texts are
-// the agent's own, with its translations.
+// the agent's own, with its translations. Written for PacOS on 2026-12-24 and
+// changed on 2026-12-28.
 import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami

@@ -1,8 +1,9 @@
 # Component licenses and attribution
 
-- PacOS Dock, PacOS System Menu and the Look-and-Feel package: GPL-3.0-or-later, as declared in their package metadata.
-- PacOS Desktop `Panel.qml`: GPL-2.0-or-later. The KDE upstream source retains the SPDX copyright notice for Marco Martin (2012). Upstream project: https://invent.kde.org/plasma/plasma-workspace
-- PacOS Spaces and PacOS Gestures: MIT, as declared in their package metadata; authored for PacOS.
+- PacOS Dock, PacOS App Name and the Look-and-Feel packages: GPL-3.0-or-later, as declared in their package metadata.
+- PacOS System Menu (`components/local.pacos.systemmenu`): GPL-2.0-or-later. Derived from Kicker, the Application Menu of Plasma 6.3 (© 2013–2015 Eike Hein, © 2013 Aurélien Gâteau, © 2017 Ivan Čukić, © 2024 ivan tkachenko). The files PacOS changed say so in their headers, with the date; `ActionMenu.qml`, `ItemListDialog.qml` and `tools.js` are unmodified upstream. Upstream: https://invent.kde.org/plasma/plasma-desktop
+- PacOS Desktop `Panel.qml`: GPL-2.0-or-later. The KDE upstream source retains the SPDX copyright notice for Marco Martin (2012). Upstream project: https://invent.kde.org/plasma/plasma-desktop
+- PacOS Workspaces and PacOS Gestures: MIT, as declared in their package metadata; authored for PacOS.
 - PacOS Motion (`components/pacos-motion`): GPL-2.0-or-later. The choice of the windows it animates follows KWin's Scale effect (© 2018, 2021 Vlad Zahorodnii); the motion is PacOS's own. Upstream: https://invent.kde.org/plasma/kwin
 - PacOS Genie (`components/pacos-genie`): GPL-2.0-or-later, authored for PacOS. It is a script and a shader for KWin, which supplies the colour functions the shader includes.
 - The password window of PacOS Alerts (`components/pacos-alerts/qml/QuickAuthDialog.qml`) takes its interface and behaviour from `QuickAuthDialog.qml` of KDE's polkit-kde-agent-1 (© 2021 Aleix Pol Gonzalez, © 2023 Devin Lin, GPL-2.0-or-later).
@@ -21,6 +22,6 @@
 
 This repository contains the portable PacOS components and screenshots of PacOS Dark and PacOS Light; the app, folder and Trash icons in them are PacOS's own, with the dolphin of KDE's Dolphin, and the symbols in the top bar are from the Breeze icon theme. User-specific typography, audio, cursor files and configuration backups are excluded.
 
-`Panel.qml` is a modified version of Plasma Desktop's `views/Panel.qml` (plasma-workspace) and is marked as modified in its header. PacOS is an independent project, inspired by macOS-style interactions; it is not affiliated with or endorsed by Apple Inc. or KDE e.V. macOS is a trademark of Apple Inc.
+`Panel.qml` is a modified version of Plasma Desktop's `views/Panel.qml` (plasma-desktop) and is marked as modified in its header. PacOS is an independent project, inspired by macOS-style interactions; it is not affiliated with or endorsed by Apple Inc. or KDE e.V. macOS is a trademark of Apple Inc.
 
-The repository root `LICENSE` is GPL-3.0-or-later, which covers PacOS code unless a file or package states otherwise: Spaces and Gestures are MIT; the PacOS Desktop shell package (`Panel.qml`), the QML window decoration and Inner Corners are GPL-2.0-or-later; Frosted Glass and the native window decoration are LGPL-2.1-or-later.
+The repository root `LICENSE` is GPL-3.0-or-later, which covers PacOS code unless a file or package states otherwise: Workspaces and Gestures are MIT; the PacOS Desktop shell package (`Panel.qml`), the System Menu, the QML window decoration, Motion, Genie and Inner Corners are GPL-2.0-or-later; Frosted Glass and the native window decoration are LGPL-2.1-or-later; the dolphin on the icon of the file manager is LGPL-3.0-only.

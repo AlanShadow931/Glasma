@@ -17,7 +17,7 @@ Window {
     visible: false
     title: i18n("Downloads")
     // main.cpp tells the App name widget while this is open, as it does for
-    // the launchpad.
+    // the app grid.
     objectName: "pacosDownloads"
 
     // Full screen, under the Dock, to catch the clicks beside the files.
@@ -136,7 +136,7 @@ Window {
                     xScale: downloads.progress
                     yScale: downloads.progress
                 }
-                // Glass like the launchpad's.
+                // Glass like the app grid's.
                 radius: DockConfig.cornerRadius
                 readonly property real inset: Math.max(10, Math.round(radius / 2))
                 Kirigami.Theme.colorSet: Kirigami.Theme.Window

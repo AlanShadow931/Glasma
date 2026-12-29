@@ -24,23 +24,23 @@ set(PACOS_DOCK_INPUT ${CMAKE_CURRENT_SOURCE_DIR}/../pacos-dockinput/src)
 # The shadow of the question before emptying the Trash.
 set(PACOS_ALERTS ${CMAKE_CURRENT_SOURCE_DIR}/../pacos-alerts/src)
 set_source_files_properties(
-    ${CMAKE_CURRENT_SOURCE_DIR}/../local.pacos.dock/contents/images/launchpad.svg
-    PROPERTIES QT_RESOURCE_ALIAS qml/launchpad.svg)
+    ${CMAKE_CURRENT_SOURCE_DIR}/../local.pacos.dock/contents/images/appgrid.svg
+    PROPERTIES QT_RESOURCE_ALIAS qml/appgrid.svg)
 
 qt_add_qml_module(pacos-dock
     URI org.pacos.dockapp
     VERSION 1.0
     # Qt is shared here: the imports are found at run time, not linked in.
     NO_IMPORT_SCAN
-    QML_FILES qml/Main.qml qml/Launchpad.qml qml/FrostedSheen.qml qml/magnify.mjs qml/minimized.mjs
+    QML_FILES qml/Main.qml qml/AppGrid.qml qml/FrostedSheen.qml qml/magnify.mjs qml/minimized.mjs
         qml/Downloads.qml qml/DownloadIcon.qml qml/EmptyTrash.qml qml/AlertButton.qml
-    RESOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../local.pacos.dock/contents/images/launchpad.svg
+    RESOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../local.pacos.dock/contents/images/appgrid.svg
     SOURCES
         src/dockconfig.h src/dockconfig.cpp
         src/downloadsmodel.h src/downloadsmodel.cpp
         src/iconplates.h src/iconplates.cpp
         src/launcherbadges.h src/launcherbadges.cpp
-        src/launchpadcontrol.h src/launchpadcontrol.cpp
+        src/appgridcontrol.h src/appgridcontrol.cpp
         src/pixelratio.h
         src/themeicon.h src/themeicon.cpp
         src/trash.h src/trash.cpp

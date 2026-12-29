@@ -47,14 +47,14 @@ QtObject {
     property var active: []
     property string mode: "ModeAllDesktops"
     property bool desktop: false
-    property var launchpad: null
+    property var appGrid: null
     property bool dock: true
     property bool panelLauncher: false
     property var held: null
     // "4 apart" is a whole gesture, "4 apart 0.5" stops there and "lift" ends
-    // it; "dock" opens the launchpad with the Dock.
+    // it; "dock" opens the app grid with the Dock.
     function make(step) {
-        if (step === "dock") { openLaunchpad(); return true }
+        if (step === "dock") { openAppGrid(); return true }
         if (step === "lift") { if (held.progress >= 1) held.activated(); else held.cancelled(); return true }
         const [fingers, way, to] = step.split(" ")
         const found = handlers.filter(h => h.name === fingers + " " + way)
@@ -65,15 +65,15 @@ QtObject {
         if (!to) held.activated()
         return true
     }
-    function openLaunchpad() {
-        if (launchpad) return
+    function openAppGrid() {
+        if (appGrid) return
         const screen = {width: 1920, height: 1080}
-        launchpad = {resourceClass: "pacos-dock", normalWindow: true, width: 1920, height: 1080, output: {geometry: screen}, opacity: 1}
-        Workspace.windowAdded(launchpad)
+        appGrid = {resourceClass: "pacos-dock", normalWindow: true, width: 1920, height: 1080, output: {geometry: screen}, opacity: 1}
+        Workspace.windowAdded(appGrid)
     }
-    function closeLaunchpad() {
-        const window = launchpad
-        launchpad = null
+    function closeAppGrid() {
+        const window = appGrid
+        appGrid = null
         if (window) Workspace.windowRemoved(window)
         return window !== null
     }
@@ -99,13 +99,13 @@ QtObject {
             else if (a[0] === "ExposeClass") { mode = "ModeWindowClass"; toggle("windowview") }
             else throw what + a
             return call.finished([])
-        case "local.pacos.dock /Launchpad local.pacos.dock.Launchpad open":
+        case "local.pacos.dock /AppGrid local.pacos.dock.AppGrid open":
             if (!dock) return call.failed()
-            Qt.callLater(openLaunchpad)
+            Qt.callLater(openAppGrid)
             return call.finished([])
-        case "local.pacos.dock /Launchpad local.pacos.dock.Launchpad close":
+        case "local.pacos.dock /AppGrid local.pacos.dock.AppGrid close":
             if (!dock) return call.failed()
-            return call.finished([closeLaunchpad()])
+            return call.finished([closeAppGrid()])
         case "org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell activateLauncherMenu":
             panelLauncher = true
             return call.finished([])
@@ -120,8 +120,8 @@ import QtQuick
 import org.kde.kwin
 Item {
     function state() {
-        const solid = World.launchpad ? Math.round(World.launchpad.opacity * 100) : 0
-        return [...World.active, World.desktop ? "desktop" : "", solid === 100 ? "launchpad" : solid ? "launchpad " + solid + "%" : "",
+        const solid = World.appGrid ? Math.round(World.appGrid.opacity * 100) : 0
+        return [...World.active, World.desktop ? "desktop" : "", solid === 100 ? "app grid" : solid ? "app grid " + solid + "%" : "",
                 World.panelLauncher ? "panel launcher" : ""].filter(s => s).join(" ")
     }
     Component.onCompleted: {
@@ -181,21 +181,21 @@ class GesturesTest(unittest.TestCase):
 
     def test_pinch_and_spread(self):
         self.assertEqual(self.states(["4 together", "4 apart", "4 apart", "4 together", "4 together"]),
-                         ["launchpad", "", "desktop", "", "launchpad"])
+                         ["app grid", "", "desktop", "", "app grid"])
 
-    def test_the_launchpad_follows_the_fingers(self):
+    def test_the_app_grid_follows_the_fingers(self):
         self.assertEqual(self.states(["4 together 0.75", "4 together 0.3", "4 together 1.2", "lift", "4 apart 0.75", "lift", "4 apart 1.2", "lift"]),
-                         ["launchpad 50%", "launchpad 20%", "launchpad 80%", "launchpad", "launchpad 50%", "launchpad", "launchpad 20%", ""])
+                         ["app grid 50%", "app grid 20%", "app grid 80%", "app grid", "app grid 50%", "app grid", "app grid 20%", ""])
 
     def test_lifted_early_it_closes_again(self):
-        self.assertEqual(self.states(["4 together 0.75", "lift", "4 together"]), ["launchpad 50%", "", "launchpad"])
+        self.assertEqual(self.states(["4 together 0.75", "lift", "4 together"]), ["app grid 50%", "", "app grid"])
 
     def test_without_animations(self):
-        self.assertEqual(self.states(["4 together 0.75", "lift", "4 together", "4 apart"], duration=0), ["launchpad 50%", "", "launchpad", ""])
+        self.assertEqual(self.states(["4 together 0.75", "lift", "4 together", "4 apart"], duration=0), ["app grid 50%", "", "app grid", ""])
 
     def test_opened_by_the_dock(self):
         self.assertEqual(self.states(["dock", "4 together", "4 apart", "dock", "4 apart 0.75", "lift"]),
-                         ["launchpad", "launchpad", "", "launchpad", "launchpad 50%", "launchpad"])
+                         ["app grid", "app grid", "", "app grid", "app grid 50%", "app grid"])
 
     def test_three_fingers(self):
         self.assertEqual(self.states(["3 up", "3 up", "3 down", "3 down", "3 down", "3 up"], workspace=self.app),
@@ -218,7 +218,7 @@ class GesturesTest(unittest.TestCase):
 
     def test_rows_of_desktops_stay_with_kwin(self):
         self.assertEqual(self.states(["3 up", "3 down", "4 together"], workspace={"desktopGridHeight": 2}),
-                         ["no such gesture", "no such gesture", "launchpad"])
+                         ["no such gesture", "no such gesture", "app grid"])
 
     def test_package(self):
         metadata = json.loads((package / "metadata.json").read_text())
