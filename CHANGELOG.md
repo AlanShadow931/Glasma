@@ -26,6 +26,7 @@
 - Standalone Dock: the Trash and Downloads icons keep one picture while they are magnified. Breeze draws them differently at 48, 64 and 96 pixels, so they changed on the way. Building the Dock now needs the headers of KIconThemes as well; the lists in the README and `scripts/build-deps.sh` have them.
 - Standalone Dock: at the left or right edge it no longer pushes the panel at the top aside while the launchpad or the downloads are open. As on macOS, the panel keeps the whole width of the screen and the Dock stands below it.
 - Standalone Dock: hidden at the left edge, it comes back when the pointer is thrown all the way to that edge. It took no notice of the outermost column of pixels.
+- Debian 13 is no longer supported, since its Plasma 6.3 is too old. The installer does not refuse it. The README has a list of the supported systems.
 
 ## 0.2.0 (2026-12-24)
 

@@ -13,8 +13,8 @@ section = readme.split("## Build dependencies", 1)[1].split("\n## ", 1)[0]
 # os-release IDs, the README heading of their list, and the extra package for
 # --inner-corners (None: the KDE packages ship their headers).
 distributions = [
-    ('ID=neon\nID_LIKE="ubuntu debian"', "KDE neon and Debian 13", "kwin-dev"),
-    ("ID=debian", "KDE neon and Debian 13", "kwin-dev"),
+    ('ID=neon\nID_LIKE="ubuntu debian"', "KDE neon", "kwin-dev"),
+    ("ID=debian", "KDE neon", "kwin-dev"),
     ("ID=fedora", "Fedora KDE", "kwin-devel"),
     ('ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"', "openSUSE Tumbleweed", "kwin6-devel"),
     ("ID=arch", "Arch Linux", None),

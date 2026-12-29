@@ -2,7 +2,7 @@
 
 PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, with a centered Dock, application launcher, system menu, translucent panels and dedicated workspaces.
 
-> **Version 0.2.0.** PacOS is tested on Arch Linux (Plasma 6.8), Fedora KDE, openSUSE Tumbleweed, KDE neon and Debian 13 (Plasma 6.3), on Wayland. [CHANGELOG.md](CHANGELOG.md) lists what is new. The installer changes your Plasma shell, theme, window decoration and panel layout; it saves a backup first, and `./uninstall.sh` switches Plasma back (see [Uninstallation](#uninstallation)). Reports from other distributions are welcome in the issue tracker.
+> **Version 0.2.0.** PacOS is made for current Plasma on Wayland; see [Supported systems](#supported-systems). [CHANGELOG.md](CHANGELOG.md) lists what is new. The installer changes your Plasma shell, theme, window decoration and panel layout; it saves a backup first, and `./uninstall.sh` switches Plasma back (see [Uninstallation](#uninstallation)).
 
 ![PacOS Dark and PacOS Light](docs/preview.png)
 
@@ -32,6 +32,22 @@ PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, 
 
 The published package leaves system fonts and the cursor theme to the user's existing KDE configuration. There are two PacOS global themes, PacOS Dark and PacOS Light, like the Dark and Light appearances of macOS. Each sets the PacOS colours and icons of its kind, the PacOS Frosted Glass Plasma style, the PacOS window decoration with the window buttons on the left (close, minimize, maximize; with the desktop layout) and PacOS Dunes as the default wallpaper of a desktop that has none of its own; the glass, the Dock, the launchpad, the window decoration and the wallpapers follow the colours. `--apply` selects PacOS Dark, or keeps PacOS Light if it is in use; add `--light` or `--dark` to choose. `--install-only` only registers them. `--apply` also makes them the pair for Plasma's automatic light and dark switching (Plasma 6.5 and later), the counterpart of the Auto appearance of macOS: turn it on in System Settings › Global Theme. To change the wallpaper, use System Settings › Wallpaper, or right-click the desktop and choose Configure Desktop and Wallpaper…. Plasma's Wallpaper page reads the desktops from the default Plasma desktop's layout (`plasma-org.kde.plasma.desktop-appletsrc`), so the wallpaper it marks may be the one from before PacOS; choosing one still changes the PacOS desktop. On an account that never ran the default Plasma desktop that file has no desktops and the page would stay empty, so `--apply` points it at the PacOS layout instead (`uninstall.sh` puts the original back). It contains no Apple audio, font binaries or cursor files. The Ocean sound theme is provided by KDE.
 
+## Supported systems
+
+| System | Installation |
+| --- | --- |
+| Arch Linux | `install.sh`, or the [`pacos` package](#arch-linux-aur) |
+| EndeavourOS | `install.sh`, or the [`pacos` package](#arch-linux-aur) |
+| Fedora KDE | `install.sh` |
+| openSUSE Tumbleweed | `install.sh` |
+| KDE neon | `install.sh` |
+
+PacOS has been tested on all of these. It is made on Arch Linux with Plasma 6.8 and needs a Wayland session. For the parts that are compiled, see [Build dependencies](#build-dependencies).
+
+Older versions of Plasma are not supported, such as the 6.3 of Debian 13. The installer does not refuse them, but parts of PacOS are missing or look different there: the PacOS application style, with its glass menus, needs Plasma 6.8, and rounded lower window corners need 6.5.
+
+PacOS may well work on other distributions with a current Plasma. Reports are welcome in the issue tracker.
+
 ## Installation
 
 ### Arch Linux (AUR)
@@ -54,7 +70,7 @@ The optional `--inner-corners` flag builds the PacOS Inner Corners KWin effect (
 
 The optional `--dock-input` flag builds a small QML module (needs cmake, a C++ compiler and the Qt 6 Quick headers), installs it to `~/.local/lib/qt6/qml/org/pacos/dock`, and adds a `plasma-plasmashell` systemd drop-in that puts that folder on `QML_IMPORT_PATH`. Restart plasmashell afterwards. The Dock works without it.
 
-The optional `--union-style` flag, with `--apply`, switches apps to the PacOS application style. It needs Union with Qt Widgets support (Plasma 6.8 and later); without it, as on Debian 13 with its Plasma 6.3, the installer says so and keeps the current style. Everything else in PacOS works without Union. Restart open apps to see it. The choice stays when you switch between PacOS Dark and PacOS Light; to go back, choose Breeze in System Settings › Application Style.
+The optional `--union-style` flag, with `--apply`, switches apps to the PacOS application style. It needs Union with Qt Widgets support (Plasma 6.8 and later); without it, the installer says so and keeps the current style. Everything else in PacOS works without Union. Restart open apps to see it. The choice stays when you switch between PacOS Dark and PacOS Light; to go back, choose Breeze in System Settings › Application Style.
 
 The optional `--alerts` flag builds PacOS Alerts (needs cmake, a C++ compiler, and the Qt 6, Qt 6 Qml and KF6 WindowSystem headers) and turns it on for the apps you start after logging out and back in; `--no-alerts` removes it again. Every Qt app loads this plugin, so it leaves out KWin, the lock screen and apps that bring their own Qt; in Plasma it only draws the glass of the menus. That glass is as see-through as the Dock's, down to 80%, and menus are solid while the Blur effect of KWin is off. To see it in one app first, start that app with `QT_QPA_GENERIC_PLUGINS=pacosalerts` set. For the password window it only adds a layout, and only if that fits the installed agent; otherwise the agent's own window appears. If the question windows or menus of an app look wrong, list its program name in `~/.config/pacosalertsrc`, separated by commas: `ExcludedApps=kate,vlc`.
 
@@ -82,7 +98,7 @@ The last option uses KDE's layout reset and replaces the existing panel and widg
 
 The native decoration, the standalone Dock and its System Settings pages, and the optional Inner Corners effect are compiled from source. Without these packages the installer skips them and falls back to the QML decoration and the Plasma Dock. It then prints the command below that installs them on your distribution (identified from `/etc/os-release`), or points here on one it does not know.
 
-KDE neon and Debian 13 (package names checked against both archives):
+KDE neon:
 
 ```bash
 sudo apt install build-essential cmake extra-cmake-modules gettext qt6-base-dev qt6-declarative-dev qt6-wayland-dev libkdecorations3-dev libplasma-dev liblayershellqtinterface-dev libkf6config-dev libkf6coreaddons-dev libkf6i18n-dev libkf6iconthemes-dev libkf6windowsystem-dev libkf6kcmutils-dev
@@ -90,7 +106,7 @@ sudo apt install build-essential cmake extra-cmake-modules gettext qt6-base-dev 
 
 Add `kwin-dev` for `--inner-corners`.
 
-On Plasma before 6.5 (Debian 13 has 6.3) the native decoration builds, but KWin cannot round the window contents for it, so the lower corners stay square.
+On Plasma before 6.5 the native decoration builds, but KWin cannot round the window contents for it, so the lower corners stay square.
 
 Fedora KDE (package names checked for Fedora 44 and 45):
 
