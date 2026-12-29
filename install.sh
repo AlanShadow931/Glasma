@@ -272,8 +272,8 @@ else
     fi
 
     # Optional standalone Dock: a layer-shell program replacing the Plasma Dock
-    # panel. KWin grants it window management only through a desktop file whose
-    # Exec names its absolute path.
+    # panel. KWin grants it window management, and pictures of the minimized
+    # windows, only through a desktop file whose Exec names its absolute path.
     if $want_standalone_dock; then
         dock_build="$state/build/pacos-dock" dock_bin="$HOME/.local/bin/pacos-dock"
         if cmake_build "$root/components/pacos-dock" "$dock_build"; then
@@ -285,6 +285,7 @@ else
             printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=PacOS Dock' "Exec=$dock_bin" \
                 'Icon=view-app-grid-symbolic' 'NoDisplay=true' \
                 'X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_plasma_activation_feedback' \
+                'X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2' \
                 > "$data/applications/local.pacos.dock.desktop"
             cp "$root/components/pacos-dock/pacos-dock.service" "$config/systemd/user/pacos-dock.service"
             systemctl --user daemon-reload

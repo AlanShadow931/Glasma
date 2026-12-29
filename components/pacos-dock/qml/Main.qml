@@ -16,6 +16,7 @@ import org.kde.plasma.private.kicker as Kicker
 import org.kde.layershell as LayerShell
 import org.pacos.dockapp
 import "magnify.mjs" as Magnify
+import "minimized.mjs" as Minimized
 
 Window {
     id: win
@@ -41,6 +42,10 @@ Window {
     // A shown Dock keeps windows clear of the plate: maximized windows end
     // at its edge. On a Spaces desktop the window gets the whole screen.
     LayerShell.Window.exclusionZone: dock.reserves ? dock.reservedHeight : 0
+
+    // The task manager takes a window's place in the Dock from an item that
+    // stands there, and does not see that the Dock is turned: so from this one.
+    Item { id: marker }
 
     Item {
         id: dock
@@ -75,8 +80,9 @@ Window {
 
         readonly property int recentLimit: DockConfig.showRecent ? 3 : 0
         onRecentLimitChanged: recentDelay.restart()
-        // The icons at the end, apart from the apps: the downloads and the Trash.
-        readonly property int endIcons: DockConfig.showDownloads ? 2 : 1
+        // The icons at the end, apart from the apps: the downloads, the
+        // minimized windows and the Trash.
+        readonly property int endIcons: (DockConfig.showDownloads ? 1 : 0) + windowOrder.length + 1
         readonly property int count: tasks.count + sideRecents.count + 1 + endIcons
         // Where the apps that are not kept in the Dock begin. As on macOS,
         // with recent apps shown a divider sets them apart with the recent
@@ -89,7 +95,8 @@ Window {
         // Room above the magnified icons for an app's name; beside a Dock on
         // a side edge the upright name lies across this room.
         readonly property real labelSpace: vertical ? 220 : 34
-        readonly property int reservedHeight: Math.ceil(plateHeight + plateMargin)
+        // Of the Dock at rest: windows are not to follow each step of a change.
+        readonly property int reservedHeight: Math.ceil(restSize + 2 * gapFor(restSize) + (vertical ? 4 : 2) + plateMargin)
         readonly property real range: 2.2
         // Icons shrink when the row would not fit the screen, keeping room on
         // both sides and for the magnified icons. Magnifying widens the row by
@@ -102,14 +109,19 @@ Window {
         // as the settings page sets it; then a shrunken Dock must not grow
         // its icons back to the set size either.
         readonly property bool magnifies: DockConfig.magnificationSize > DockConfig.iconSize
-        readonly property real fitSize: {
+        function fitSize(slots) {
             const room = width - 2 * sideMargin - 24 - separatorsWidth + gap
             if (!magnifies) return Math.floor((room - slots * gap) / slots)
             const peak = DockConfig.magnificationSize
             if (slots <= magnifyReserve + 1) return DockConfig.iconSize
             return Math.floor((room - slots * gap - magnifyReserve * peak) / (slots - magnifyReserve))
         }
-        readonly property real baseSize: Math.max(16, Math.min(DockConfig.iconSize, fitSize))
+        function sizeFor(slots) { return Math.max(16, Math.min(DockConfig.iconSize, fitSize(slots))) }
+        // The size at rest, and the one now: while the row opens or closes for
+        // a minimized window, the icons change along with it. If they went
+        // ahead, a full Dock would shrink and grow back each time.
+        readonly property real restSize: sizeFor(slots)
+        readonly property real baseSize: Minimized.sizeBetween(slots - windowOrder.length + windowRoom, sizeFor)
         readonly property real peakSize: magnifies ? Math.max(baseSize, DockConfig.magnificationSize) : baseSize
         readonly property real slot: baseSize + gap
         readonly property real baseWidth: slots * slot - gap + separatorsWidth
@@ -117,14 +129,18 @@ Window {
         // between the icon and the plate's inner edge, and 2 px more at the
         // outer edge, where the open-app dot is. Beside a side Dock both
         // sides get the larger room, so the upright icon is centred.
-        readonly property real iconGap: Math.max(7, Math.round(0.2 * baseSize))
+        function gapFor(size) { return Math.max(7, Math.round(0.2 * size)) }
+        readonly property real iconGap: baseSize === restSize ? gapFor(restSize) : Math.max(7, 0.2 * baseSize)
         readonly property real footGap: iconGap + 2
         readonly property real plateHeight: baseSize + footGap + (vertical ? footGap : iconGap)
         // Concentric corners: the plate's corner is the corner of an app icon
         // (a rounded square, about a fifth of its size), grown by the room
         // between the icon and the plate's inner edge.
         readonly property real plateRadius: Math.min(plateHeight / 2, Math.round(0.2 * baseSize + iconGap))
-        readonly property real dockHeight: Math.ceil(labelSpace + peakSize + iconGap + footGap + 8 + plateMargin)
+        // The surface has room for the largest icons the settings allow, so it
+        // stays as it is when a full Dock shrinks them.
+        readonly property real dockHeight: Math.ceil(labelSpace + plateMargin + 10 + 2 * gapFor(DockConfig.iconSize)
+            + Math.max(DockConfig.iconSize, DockConfig.magnificationSize))
 
         // ---- visibility -----------------------------------------------------
         // PacOS Spaces (a KWin script) moves a maximized window to a desktop
@@ -283,6 +299,7 @@ Window {
         Behavior on amount { NumberAnimation { duration: 115; easing.type: Easing.OutCubic } }
         // Nothing magnified or moving: the row is on whole pixels.
         readonly property bool atRest: amount === 0 && !dragging && !settling && !dropping
+            && windowRoom === windowOrder.length
         // The nearest place on a whole pixel of the screen, along the row and
         // across it. Across, a Dock on the left edge counts from its foot,
         // which the turn puts on the screen's edge.
@@ -332,6 +349,7 @@ Window {
         readonly property var metrics: {
             let positions = [], separators = [], baseline = 0
             const gapAt = dropping ? dropIndex + 1 : -1
+            const windowsAt = count - 1 - windowOrder.length
             for (let i = 0; i < count; ++i) {
                 // The landing gap goes after the first separator but before
                 // the one that ends the task row.
@@ -341,6 +359,8 @@ Window {
                     baseline += separatorGap
                 }
                 if (i === gapAt && i !== dividerSlot) baseline += slot
+                // On its way to its new width.
+                if (i === windowsAt + windowGap) baseline += (windowRoom - windowOrder.length) * slot
                 positions.push(baseline)
                 baseline += slot
             }
@@ -373,6 +393,96 @@ Window {
             virtualDesktop: desktops.currentDesktop
             launcherList: DockConfig.launchers
             onLauncherListChanged: DockConfig.launchers = launcherList
+        }
+        // ---- minimized windows ----------------------------------------------
+        // As on macOS, a minimized window goes to a place of its own beside
+        // the Trash, unless the settings send it into its app's icon.
+        TM.TasksModel {
+            id: minimized
+            groupMode: TM.TasksModel.GroupDisabled
+            sortMode: TM.TasksModel.SortDisabled
+            filterNotMinimized: true
+            filterByVirtualDesktop: false
+            filterByScreen: false
+            filterByActivity: true
+            activity: activities.currentActivity
+        }
+        // The ids of those windows, in the order they were minimized.
+        property var windowOrder: []
+        // How many of them the row has room for, on its way to their number,
+        // and where among them it opens or closes.
+        property real windowRoom: windowOrder.length
+        property int windowGap: 0
+        // The animation speed of System Settings, as KWin follows it.
+        readonly property real pace: Kirigami.Units.longDuration / 200
+        Behavior on windowRoom { NumberAnimation { duration: 200 * dock.pace; easing.type: Easing.OutCubic } }
+        function windowId(model, at) { return String(model.data(at, TM.AbstractTasksModel.WinIdList)) }
+        function orderWindows() {
+            const ids = DockConfig.minimizeToIcon ? []
+                : Array.from({length: minimized.count}, (_, i) => windowId(minimized, minimized.makeModelIndex(i)))
+            const next = Minimized.follow(windowOrder, ids)
+            if (next.order.join() === windowOrder.join()) return
+            windowGap = next.gap
+            windowOrder = next.order
+        }
+        Connections {
+            target: minimized
+            function onRowsInserted() { dock.orderWindows() }
+            function onRowsRemoved() { dock.orderWindows() }
+            function onModelReset() { dock.orderWindows() }
+        }
+        Connections {
+            target: DockConfig
+            function onMinimizeToIconChanged() { dock.orderWindows() }
+        }
+        // KWin has to know where a window will go before it is minimized: an
+        // open window gets the place the next one will have, a minimized one
+        // its own.
+        property var publishedPlaces: ({})
+        function windowPlace(fromEnd, count) {
+            const size = sizeFor(count), side = size + gapFor(size)
+            return Qt.rect(Math.round(Minimized.place(fromEnd, count, size, gap, separatorsWidth, width)),
+                           height - 2 - plateMargin - side, size, side)
+        }
+        function publishPlace(at, rect) {
+            marker.x = rect.x
+            marker.y = rect.y
+            marker.width = rect.width
+            marker.height = rect.height
+            tasks.requestPublishDelegateGeometry(at, rect, marker)
+        }
+        function publishWindowPlaces() {
+            const places = {}
+            if (!DockConfig.minimizeToIcon && win.visible) {
+                const next = mapToItem(null, windowPlace(1, count + 1))
+                const publish = at => {
+                    const id = windowId(tasks, at), place = windowOrder.indexOf(id)
+                    const rect = place < 0 ? next : mapToItem(null, windowPlace(windowOrder.length - place, count))
+                    places[id] = String(rect)
+                    if (publishedPlaces[id] !== places[id]) publishPlace(at, rect)
+                }
+                for (let row = 0; row < tasks.count; row++) {
+                    const at = tasks.makeModelIndex(row)
+                    if (tasks.data(at, TM.AbstractTasksModel.IsGroupParent) === true)
+                        for (let i = 0; i < tasks.rowCount(at); i++) publish(tasks.makeModelIndex(row, i))
+                    else if (tasks.data(at, TM.AbstractTasksModel.IsWindow) === true)
+                        publish(at)
+                }
+            }
+            publishedPlaces = places
+        }
+        Timer {
+            id: placesDelay
+            interval: 100
+            onTriggered: dock.publishWindowPlaces()
+        }
+        // What the places depend on.
+        readonly property var placesFrom: [windowOrder, count, restSize, separatorsWidth, width, edge, win.visible, DockConfig.minimizeToIcon]
+        onPlacesFromChanged: placesDelay.start()
+        Connections {
+            target: tasks
+            function onRowsInserted() { placesDelay.start() }
+            function onDataChanged() { placesDelay.start() }
         }
         property var recentApps: []
         // The Dock's order: the apps kept in the Dock first, in their own
@@ -684,7 +794,7 @@ Window {
             function onRowsMoved() { recentDelay.restart() }
             ignoreUnknownSignals: true
         }
-        Component.onCompleted: { recentDelay.restart(); updateRevealed() }
+        Component.onCompleted: { recentDelay.restart(); updateRevealed(); orderWindows() }
 
         Launchpad {
             id: launchpad
@@ -727,9 +837,10 @@ Window {
             anchors.fill: parent
             readonly property real margin: 4
             readonly property bool raised: dock.amount > 0 || dock.hoveredTile !== null
+            readonly property real reach: dock.peakSize + dock.iconGap + dock.footGap + 8 + dock.plateMargin
             active: !dock.dragging && !dock.settling && !dock.dropping && dock.contextMenu === null
             rects: dock.revealed
-                ? [Qt.rect(plate.x - margin, raised ? dock.labelSpace : plate.y - margin, plate.width + 2 * margin, dock.height)]
+                ? [Qt.rect(plate.x - margin, raised ? dock.height - reach : plate.y - margin, plate.width + 2 * margin, dock.height)]
                 : [Qt.rect(plate.x, dock.height - 2, plate.width, 2)]
         }
 
@@ -939,9 +1050,8 @@ Window {
                         id: publish
                         interval: 250
                         onTriggered: {
-                            if (dock.amount < 0.01 && dock.shown) {
-                                const r = app.mapToItem(null, Qt.rect(0, 0, app.width, app.height))
-                                tasks.requestPublishDelegateGeometry(app.taskIndex, r, app)
+                            if (DockConfig.minimizeToIcon && dock.amount < 0.01 && dock.shown) {
+                                dock.publishPlace(app.taskIndex, app.mapToItem(null, Qt.rect(0, 0, app.width, app.height)))
                             }
                         }
                     }
@@ -951,6 +1061,10 @@ Window {
                         target: dock
                         function onAmountChanged() { if (dock.amount < 0.01) publish.restart() }
                         function onShownChanged() { publish.restart() }
+                    }
+                    Connections {
+                        target: DockConfig
+                        function onMinimizeToIconChanged() { publish.restart() }
                     }
                     Component.onCompleted: publish.restart()
                 }
@@ -999,9 +1113,9 @@ Window {
             Tile {
                 id: downloadsTile
                 visible: DockConfig.showDownloads
-                slotIndex: dock.count - 2
+                slotIndex: dock.count - dock.endIcons
                 iconSource: downloadsIcon.icon
-                ThemeIcon { id: downloadsIcon; name: "folder-downloads"; size: dock.baseSize }
+                ThemeIcon { id: downloadsIcon; name: "folder-downloads"; size: dock.restSize }
                 // The open files are over the place of the name.
                 label: downloads.opened ? "" : i18n("Downloads")
                 onActivate: (button, px, py) => {
@@ -1020,11 +1134,63 @@ Window {
                     Extras.MenuItem { text: i18n("Dock Settings…"); icon: "configure"; onClicked: DockConfig.openSettings() }
                 }
             }
+            Repeater {
+                model: DockConfig.minimizeToIcon ? null : minimized
+                delegate: Tile {
+                    id: windowTile
+                    required property int index
+                    required property var model
+                    readonly property string windowId: String(model.WinIdList)
+                    readonly property int place: dock.windowOrder.indexOf(windowId)
+                    visible: place >= 0
+                    slotIndex: dock.count - 1 - dock.windowOrder.length + Math.max(0, place)
+                    iconSource: shot.icon
+                    label: menuMetrics.elidedText(model.display || model.AppName || "", Qt.ElideMiddle, 320)
+                    WindowPicture {
+                        id: shot
+                        windowId: windowTile.windowId
+                        appIcon: dock.appIcon(windowTile.model.decoration)
+                        cornerRadius: DockConfig.cornerRadius
+                    }
+                    // It shows once the window has poured into its place.
+                    solidity: 0
+                    SequentialAnimation on solidity {
+                        PauseAnimation { duration: 270 * dock.pace }
+                        NumberAnimation { to: 1; duration: 180 * dock.pace; easing.type: Easing.OutQuad }
+                    }
+                    readonly property var modelIndex: minimized.makeModelIndex(index)
+                    onActivate: (button, px, py) => {
+                        if (button === Qt.RightButton) {
+                            windowMenu.tile = windowTile
+                            dock.openContextMenu(windowMenu, windowTile, px, py)
+                        } else if (button === Qt.LeftButton) {
+                            minimized.requestActivate(modelIndex)
+                        }
+                    }
+                    Component.onDestruction: if (windowMenu.tile === windowTile) windowMenu.close()
+                }
+            }
+            // One menu for all of them, since they come and go.
+            Extras.Menu {
+                id: windowMenu
+                property Item tile: null
+                onStatusChanged: if (status === Extras.Menu.Closed) dock.closeContextMenu(windowMenu)
+                Extras.MenuItem {
+                    text: i18n("Open")
+                    icon: "window-restore"
+                    onClicked: if (windowMenu.tile) minimized.requestActivate(windowMenu.tile.modelIndex)
+                }
+                Extras.MenuItem {
+                    text: i18n("Close")
+                    icon: "window-close"
+                    onClicked: if (windowMenu.tile) minimized.requestClose(windowMenu.tile.modelIndex)
+                }
+            }
             Tile {
                 id: trashTile
                 slotIndex: dock.count - 1
                 iconSource: trashIcon.icon
-                ThemeIcon { id: trashIcon; name: Trash.full ? "user-trash-full" : "user-trash"; size: dock.baseSize }
+                ThemeIcon { id: trashIcon; name: Trash.full ? "user-trash-full" : "user-trash"; size: dock.restSize }
                 label: i18n("Trash")
                 onActivate: (button, px, py) => {
                     if (button === Qt.RightButton) dock.openContextMenu(trashMenu, trashTile, px, py)
@@ -1076,6 +1242,7 @@ Window {
             property bool active: false
             property bool starting: false
             property bool canReorder: false
+            property real solidity: 1
             signal activate(int button, real px, real py)
             signal reorder(int target)
             // Whether files, given by their URLs, may be dropped on the icon.
@@ -1144,6 +1311,7 @@ Window {
                 height: size
                 x: dock.wholePixels(tile.x + (tile.width - size) / 2) - tile.x
                 y: dock.wholeDepth(tile.y + tile.height - dock.footGap + 2 - tile.lift) - size - tile.y
+                opacity: tile.solidity
                 Kirigami.Icon {
                     id: tileIcon
                     anchors.fill: parent

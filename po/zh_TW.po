@@ -24,6 +24,9 @@ msgstr "從 Dock 移除"
 msgid "Add to Dock"
 msgstr "加入 Dock"
 
+msgid "Open"
+msgstr "打開"
+
 msgid "Minimize"
 msgstr "最小化"
 
@@ -143,6 +146,9 @@ msgstr "自動隱藏和顯示"
 
 msgid "Dock:"
 msgstr "Dock："
+
+msgid "Minimize windows into app icon"
+msgstr "將視窗縮到 App 圖示"
 
 msgid "Show indicators for open apps"
 msgstr "顯示已開啟 App 的指示燈"

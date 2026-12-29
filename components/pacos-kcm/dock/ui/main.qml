@@ -76,8 +76,15 @@ KCM.SimpleKCM {
             Kirigami.FormData.isSection: true
         }
 
+        // Off, they go to a place of their own beside the Trash.
         QQC2.CheckBox {
             Kirigami.FormData.label: i18nd("pacos", "Dock:")
+            text: i18nd("pacos", "Minimize windows into app icon")
+            checked: kcm.values.minimizeToIcon === 1
+            onToggled: kcm.set("minimizeToIcon", checked ? 1 : 0)
+        }
+
+        QQC2.CheckBox {
             text: i18nd("pacos", "Show indicators for open apps")
             checked: kcm.values.showIndicators === 1
             onToggled: kcm.set("showIndicators", checked ? 1 : 0)

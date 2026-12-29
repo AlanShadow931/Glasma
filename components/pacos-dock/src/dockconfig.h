@@ -36,6 +36,9 @@ class DockConfig : public QObject
     // "fan". A Dock on a side edge always opens the grid.
     Q_PROPERTY(bool showDownloads READ showDownloads WRITE setShowDownloads NOTIFY showDownloadsChanged)
     Q_PROPERTY(QString downloadsView READ downloadsView NOTIFY downloadsViewChanged)
+    // Minimized windows go into their app's icon; otherwise, as macOS has it
+    // by default, to a place of their own beside the Trash.
+    Q_PROPERTY(bool minimizeToIcon READ minimizeToIcon NOTIFY minimizeToIconChanged)
     // A dot under the icon of each open app.
     Q_PROPERTY(bool showIndicators READ showIndicators NOTIFY showIndicatorsChanged)
     // App icons on plates of the PacOS icons' shape, in the Dock and the launchpad.
@@ -69,6 +72,7 @@ public:
     bool showDownloads() const;
     void setShowDownloads(bool show);
     QString downloadsView() const;
+    bool minimizeToIcon() const;
     bool showIndicators() const;
     bool iconPlates() const;
     int glassOpacity() const;
@@ -107,6 +111,7 @@ Q_SIGNALS:
     void showRecentChanged();
     void showDownloadsChanged();
     void downloadsViewChanged();
+    void minimizeToIconChanged();
     void showIndicatorsChanged();
     void iconPlatesChanged();
     void glassOpacityChanged();

@@ -32,7 +32,7 @@ qt_add_qml_module(pacos-dock
     VERSION 1.0
     # Qt is shared here: the imports are found at run time, not linked in.
     NO_IMPORT_SCAN
-    QML_FILES qml/Main.qml qml/Launchpad.qml qml/FrostedSheen.qml qml/magnify.mjs
+    QML_FILES qml/Main.qml qml/Launchpad.qml qml/FrostedSheen.qml qml/magnify.mjs qml/minimized.mjs
         qml/Downloads.qml qml/DownloadIcon.qml qml/EmptyTrash.qml qml/AlertButton.qml
     RESOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../local.pacos.dock/contents/images/launchpad.svg
     SOURCES
@@ -45,6 +45,7 @@ qt_add_qml_module(pacos-dock
         src/themeicon.h src/themeicon.cpp
         src/trash.h src/trash.cpp
         src/windowblur.h src/windowblur.cpp
+        src/windowpicture.h src/windowpicture.cpp
         ${PACOS_ALERTS}/glass.h ${PACOS_ALERTS}/glass.cpp
         ${PACOS_DOCK_INPUT}/windowinputregion.h ${PACOS_DOCK_INPUT}/windowinputregion.cpp
 )

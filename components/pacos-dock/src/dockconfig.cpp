@@ -83,6 +83,7 @@ DockConfig::DockConfig(QObject *parent)
             else if (name == "showRecent") Q_EMIT showRecentChanged();
             else if (name == "showDownloads") Q_EMIT showDownloadsChanged();
             else if (name == "downloadsView") Q_EMIT downloadsViewChanged();
+            else if (name == "minimizeToIcon") Q_EMIT minimizeToIconChanged();
             else if (name == "showIndicators") Q_EMIT showIndicatorsChanged();
             else if (name == "iconPlates") Q_EMIT iconPlatesChanged();
         }
@@ -365,6 +366,11 @@ void DockConfig::setShowDownloads(bool show)
 QString DockConfig::downloadsView() const
 {
     return m_group.readEntry("downloadsView", QString()) == QLatin1String("fan") ? QStringLiteral("fan") : QStringLiteral("grid");
+}
+
+bool DockConfig::minimizeToIcon() const
+{
+    return m_group.readEntry("minimizeToIcon", false);
 }
 
 bool DockConfig::showIndicators() const

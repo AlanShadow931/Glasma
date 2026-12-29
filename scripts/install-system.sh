@@ -59,12 +59,13 @@ install)
     install -Dm755 "$build/pacos-alerts/pacosalerts_auth.so" "$lib/qt6/plugins/pacos/pacosalerts_auth.so"
 
     install -Dm755 "$build/pacos-dock/pacos-dock" "$dest$prefix/bin/pacos-dock"
-    # KWin grants the Dock window management only through a desktop file
-    # whose Exec names its absolute path.
+    # KWin grants the Dock window management, and pictures of the minimized
+    # windows, only through a desktop file whose Exec names its absolute path.
     install -d "$share/applications"
     printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=PacOS Dock' "Exec=$prefix/bin/pacos-dock" \
         'Icon=view-app-grid-symbolic' 'NoDisplay=true' \
         'X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_plasma_activation_feedback' \
+        'X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2' \
         > "$share/applications/local.pacos.dock.desktop"
     install -d "$lib/systemd/user"
     sed "s|^ExecStart=.*|ExecStart=$prefix/bin/pacos-dock|" "$root/components/pacos-dock/pacos-dock.service" \

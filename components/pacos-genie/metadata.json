@@ -3,7 +3,7 @@
   "KPlugin": {
     "Id": "pacos-genie",
     "Name": "PacOS Genie",
-    "Description": "Windows pour into their Dock icon as they are minimized, as on macOS",
+    "Description": "Windows pour into the Dock as they are minimized, as on macOS",
     "Category": "Appearance",
     "Version": "0.2.0",
     "License": "GPL-2.0-or-later",

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 AlanShadow931
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Minimized windows pour into their Dock icon, and restored ones out of it,
+// Minimized windows pour into their place in the Dock, and restored ones out of it,
 // like the genie effect of macOS. The shape is made in shaders/genie_core.frag;
 // this script works out where the window, the icon and the way between them are.
 "use strict";
