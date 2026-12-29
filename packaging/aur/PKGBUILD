@@ -17,7 +17,7 @@ makedepends=('cmake' 'extra-cmake-modules' 'gettext' 'python')
 optdepends=('python: take over the settings of PacOS, the earlier name of Glasma')
 install=glasma.install
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('f2592354b2fe19f3f92ba351bc41939c88e6e275fde5fa836e8ea4cff78abb5a')
 
 build() {
     cd "Glasma-$pkgver"
