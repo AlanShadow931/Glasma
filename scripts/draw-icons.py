@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Draw the PacOS icons from scratch, flat: solid colours only, with no
-gradients, highlights, outlines or shadows.
+gradients, highlights, outlines or shadows. Only the dolphin on the icon of
+the file manager is not PacOS's own: it is the one of Dolphin's icon.
 
 Writes them to components/pacos-icons/, with a link for every other name an
 icon goes by. The installer makes the icon themes PacOS Dark and PacOS Light
@@ -62,13 +63,6 @@ def star(x, y, r, points=4, inner=0.36):
     return "M" + "L".join(p) + "Z"
 
 
-def spark(x, y, r):
-    k = r * 0.16
-    m = 2.2 * k
-    return (f"M{pts(x, y - r)}C{pts(x + k, y - m, x + m, y - k, x + r, y)}C{pts(x + m, y + k, x + k, y + m, x, y + r)}"
-            f"C{pts(x - k, y + m, x - m, y + k, x - r, y)}C{pts(x - m, y - k, x - k, y - m, x, y - r)}Z")
-
-
 # The plate every app icon shares; pacos-dock/src/iconplates.cpp draws the same
 # one behind the icons of other apps. Its corners ease into the sides: they
 # start 27 from the corner, with the control points 7.2 from it.
@@ -78,6 +72,7 @@ PLATE = ("M29 2H67C86.8 2 94 9.2 94 29V67C94 86.8 86.8 94 67 94H29C9.2 94 2 86.8
 class Icon:
     def __init__(self):
         self.parts = []
+        self.credit = ""
 
     def fill(self, d, colour, transform=""):
         self.parts.append(f'<path d="{d}" fill="{colour}"' + (f' transform="{transform}"' if transform else "") + "/>")
@@ -89,6 +84,7 @@ class Icon:
     def svg(self):
         return ('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">\n'
                 "  <!-- SPDX-License-Identifier: GPL-3.0-or-later; drawn by PacOS's scripts/draw-icons.py -->\n"
+                + (f"  <!-- {self.credit} -->\n" if self.credit else "")
                 + "".join(f"  {part}\n" for part in self.parts) + "</svg>\n")
 
 
@@ -115,20 +111,28 @@ def launchpad(i):
 
 @app(SLATE, "preferences-system", "systemsettings", "org.kde.systemsettings")
 def settings(i):
-    for y, knob, colour in (29, 62, YELLOW), (48, 34, TEAL), (67, 57, PINK):
-        i.line(f"M22 {y}H74", "#a3aabd", 6)
-        i.line(f"M22 {y}H{knob}", WHITE, 6)
-        i.fill(disc(knob, y, 8.5), colour)
+    for n in range(8):
+        a = math.pi * n / 4
+        x, y = math.sin(a), -math.cos(a)
+        i.line(f"M{pts(48 + 20 * x, 48 + 20 * y)}L{pts(48 + 29.5 * x, 48 + 29.5 * y)}", WHITE, 11.5)
+    i.fill(disc(48, 48, 25), WHITE)
+    i.fill(disc(48, 48, 11), SLATE)
 
 
 @app(BLUE, "org.kde.dolphin", "system-file-manager", "dolphin")
 def files(i):
-    i.fill("M79 56C75 54 73.5 51 72.5 47.5C69.5 36 60 28.5 49 27.5C46.5 22.5 42 19 35.5 18"
-           "C38 21.5 38.7 25 38 28.5C27 31.5 19.5 40.5 18.5 53C15 54.5 11.5 58 10 63"
-           "C14.5 61.3 18 61.3 21.5 62.8C23.3 66.5 26.5 69 31 70C30.5 65 28.7 61 25.7 57.7"
-           "C28.5 50 35 45.5 43 45.5C45.5 45.5 47.8 45.9 50 46.5C48.8 51 49.5 55.5 52.5 60"
-           "C54.5 55.5 57.5 52 61.5 50C65 53.5 69 57.5 73 58.5C75.5 59 78 58.2 79 56Z",
-           WHITE, "translate(3 4)")
+    i.fill("M14 27C14 22 17 19 22 19H37C39.6 19 41.6 19.9 43.2 21.7L47 26H74C79 26 82 29 82 34V60H14Z", "#a9cdff")
+    i.fill(rounded(14, 33.5, 68, 43.5, 8), WHITE)
+    # In the plate's colour, and down over the folder's lower edge onto it.
+    i.credit = ("The dolphin is from the icon of KDE's Dolphin: SPDX-FileCopyrightText: 2016 Alessandro Longo,"
+                " 2025 Darshan Phaldesai; SPDX-License-Identifier: LGPL-3.0-only")
+    i.fill("M37.9 32.62C35.08 32.64 31.59 33.44 27.35 35.74C17.64 41.01 15.01 50.36 7.92 57.97L41.1 57.99"
+           "C41.51 50.2 45.3 47.89 51.21 41.08C51.21 41.08 54.96 37.78 54.12 34.66C53.24 31.36 46.39 35.37 45.62 34.88"
+           "C44.04 33.86 41.53 32.6 37.9 32.62ZM53.34 35.62C51.57 37.94 49.37 40.19 46.38 42.95"
+           "C43.46 45.64 38.45 49.46 38.21 49.06C38.15 48.95 43.36 44.97 45.87 42.65C48.58 40.14 50.95 37.93 53.34 35.62Z"
+           "M31.86 47.28C32.62 47.28 33.24 48.04 33.24 48.97C33.24 49.9 32.62 50.66 31.86 50.66"
+           "C31.1 50.66 30.49 49.9 30.49 48.97C30.49 48.04 31.1 47.28 31.86 47.28Z",
+           BLUE, "translate(8.5 2.9) scale(1.29)")
 
 
 @app(VIOLET, "plasmadiscover", "org.kde.discover", "muondiscover")
@@ -136,7 +140,7 @@ def discover(i):
     i.line("M35.5 43V32C35.5 25 41 19.5 48 19.5C55 19.5 60.5 25 60.5 32V43", "#c9c7fb", 6)
     i.fill("M29 36H67C69.5 36 71.5 37.8 71.8 40.3L75 69.5C75.5 74 72.2 77.5 68 77.5H28C23.8 77.5 20.5 74 21 69.5"
            "L24.2 40.3C24.5 37.8 26.5 36 29 36Z", WHITE)
-    i.fill(spark(48, 57, 14), VIOLET)
+    i.line("M48 45V66M38.5 57L48 66.5L57.5 57", VIOLET, 6.5)
 
 
 @app(NAVY, "utilities-system-monitor", "org.kde.plasma-systemmonitor", "org.kde.ksysguard", "ksysguardd")
@@ -173,10 +177,11 @@ def gwenview(i):
 @app(PURPLE, "spectacle", "org.kde.spectacle")
 def spectacle(i):
     for flip in "", "translate(96 0) scale(-1 1)", "translate(0 96) scale(1 -1)", "translate(96 96) scale(-1 -1)":
-        i.line("M21 36V29C21 24.5 24.5 21 29 21H36", WHITE, 6.5, flip)
-    i.fill(disc(48, 48, 15), WHITE)
-    i.fill(disc(48, 48, 8.5), "#5b2a9e")
-    i.fill(disc(51.5, 44.5, 2.8), WHITE)
+        i.line("M18 33V27C18 22 22 18 27 18H33", WHITE, 6, flip)
+    i.fill("M40 34.5C40.8 32.8 42.2 32 44 32H52C53.8 32 55.2 32.8 56 34.5L58 38.5H38Z", WHITE)
+    i.fill(rounded(27, 37, 42, 29, 6.5), WHITE)
+    i.fill(disc(48, 51, 9.5), "#5b2a9e")
+    i.fill(disc(48, 51, 4.8), "#c79bf5")
 
 
 @app("#b9794a", "ark", "org.kde.ark")
@@ -191,11 +196,13 @@ def ark(i):
 
 @app(GREEN, "partitionmanager", "org.kde.partitionmanager")
 def partitions(i):
-    i.fill(rounded(20, 14, 56, 68, 10), WHITE)
-    for a, b, colour in (6, 158, BLUE), (176, 268, YELLOW), (286, 348, RED):
-        i.line(arc(48, 41, 15, a, b), colour, 9.5, cap="butt")
-    i.line("M31 71H49", GREY, 5)
-    i.fill(disc(63.5, 71, 3.3), GREEN)
+    i.fill(rounded(22, 12, 52, 72, 9), WHITE)
+    i.fill(disc(48, 37, 19.5), GREY)
+    i.fill(disc(48, 37, 6), WHITE)
+    i.line("M66 60L53.5 43", SLATE, 5)
+    i.fill(disc(66, 60, 4.2), SLATE)
+    for a, b, colour in (31, 41, BLUE), (43.5, 54.5, YELLOW), (57, 65, RED):
+        i.line(f"M{num(a)} 73H{num(b)}", colour, 8, cap="butt")
 
 
 @app("#1fa6b0", "hwinfo", "org.kde.kinfocenter", "kinfocenter")
@@ -219,9 +226,14 @@ def filelight(i):
 
 @app("#8590ae", "kmenuedit", "org.kde.kmenuedit")
 def menueditor(i):
-    for y, colour in (28, YELLOW), (48, "#7fe0d9"), (68, "#ff9cc7"):
-        i.fill(rounded(20, y - 7, 14, 14, 4.5), colour)
-        i.line(f"M45 {y}H74", WHITE, 6.5)
+    i.fill(rounded(16, 17, 48, 62, 8), WHITE)
+    i.fill("M16 38.5H64V52.5H16Z", BLUE)
+    for y, x, colour in (30, 46, GREY), (45.5, 50, WHITE), (61, 42, GREY):
+        i.line(f"M25 {num(y)}H{x}", colour, 5.5)
+    turn = "translate(9 9) rotate(45 60 52)"
+    i.fill(rounded(54.5, 26, 11, 9, 3), PINK, turn)
+    i.fill("M54.5 37H65.5V64H54.5Z", YELLOW, turn)
+    i.fill("M54.5 66H65.5L61.6 76.5C61 78 59 78 58.4 76.5Z", NAVY, turn)
 
 
 @app(YELLOW, "preferences-desktop-emoticons", "org.kde.plasma.emojier")
@@ -240,9 +252,13 @@ def terminal(i):
 
 @app(RED, "okular", "org.kde.okular")
 def okular(i):
-    i.fill("M46.5 30C39 24.5 29.5 23 19.5 24.5C17.5 24.8 16 26.3 16 28.5V66C16 68.5 18 70 20.5 69.7C30 68.7 39 70 46.5 75Z", WHITE)
-    i.fill("M49.5 30C57 24.5 66.5 23 76.5 24.5C78.5 24.8 80 26.3 80 28.5V66C80 68.5 78 70 75.5 69.7C66 68.7 57 70 49.5 75Z", "#ffd6d3")
-    i.line("M24 37C29 36.5 34 37.5 38.5 39.5M24 48C29 47.5 34 48.5 38.5 50.5", "#ff9d97", 4.5)
+    i.fill("M26 15H54L69 30V73C69 77.4 66.4 80 62 80H26C21.6 80 19 77.4 19 73V22C19 17.6 21.6 15 26 15Z", WHITE)
+    i.fill("M54 15L69 30H59C56 30 54 28 54 25Z", "#ffb9b4")
+    for y, x in (29, 44), (41, 58), (53, 40), (65, 36):
+        i.line(f"M29 {y}H{x}", "#ff9d97", 5)
+    i.line("M69.5 69.5L79 79", NAVY, 8.5)
+    i.fill(disc(59, 59, 16), NAVY)
+    i.fill(disc(59, 59, 10.5), "#cfe6ff")
 
 
 @app("#4a526e", "accessories-calculator", "org.kde.kcalc", "kcalc")
