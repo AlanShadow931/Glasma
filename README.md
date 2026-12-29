@@ -2,7 +2,7 @@
 
 PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, with a centered Dock, application launcher, system menu, translucent panels and dedicated workspaces.
 
-> **Version 0.2.0.** PacOS is made for current Plasma on Wayland; see [Supported systems](#supported-systems). [CHANGELOG.md](CHANGELOG.md) lists what is new. The installer changes your Plasma shell, theme, window decoration and panel layout; it saves a backup first, and `./uninstall.sh` switches Plasma back (see [Uninstallation](#uninstallation)).
+> **Version 0.3.0.** PacOS is made for current Plasma on Wayland; see [Supported systems](#supported-systems). [CHANGELOG.md](CHANGELOG.md) lists what is new. The installer changes your Plasma shell, theme, window decoration and panel layout; it saves a backup first, and `./uninstall.sh` switches Plasma back (see [Uninstallation](#uninstallation)).
 
 ![PacOS Dark and PacOS Light](docs/preview.png)
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-29)
 
 - PacOS Motion: windows open and close with an animation like that of macOS. They grow into place and are solid early, and fade away quickly; question windows pop up. `--apply` turns it on; otherwise choose it in System Settings › Animations.
 - Standalone Dock: minimized windows go to the right end of the Dock, between the downloads and the Trash, as on macOS. Each is a small picture of the window with its app's icon in the corner; click it to get the window back. KWin takes that picture once, as the window is minimized; the Dock keeps it in memory only and drops it with the window's return. To send windows into their app's icon as before, turn on "Minimize windows into app icon" in System Settings › PacOS › Dock.
