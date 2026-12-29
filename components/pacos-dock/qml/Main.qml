@@ -41,7 +41,37 @@ Window {
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
     // A shown Dock keeps windows clear of the plate: maximized windows end
     // at its edge. On a Spaces desktop the window gets the whole screen.
-    LayerShell.Window.exclusionZone: dock.reserves ? dock.reservedHeight : 0
+    // Beside the screen another surface does so, the one below; this one then
+    // goes from top to bottom, whatever panels there are.
+    LayerShell.Window.exclusionZone: dock.vertical ? -1 : dock.reserves ? dock.reservedHeight : 0
+
+    // The panel at the top keeps the whole width of the screen, like the menu
+    // bar of macOS, and a Dock at the left or right edge stands below it. KWin
+    // gives room to the surfaces of a higher layer first, and in one layer
+    // older versions go by which was there first. So the room is kept by a
+    // surface in a layer below the panels': one with nothing to see or click.
+    Window {
+        id: strip
+        transientParent: null
+        flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput
+        color: "transparent"
+        width: 1
+        height: Screen.height
+        title: "PacOS Dock strip"
+        visible: win.visible && dock.vertical
+        LayerShell.Window.scope: "dock"
+        LayerShell.Window.layer: LayerShell.Window.LayerBottom
+        LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
+            | (dock.edge === "right" ? LayerShell.Window.AnchorRight : LayerShell.Window.AnchorLeft)
+        LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
+        readonly property int room: dock.reserves ? dock.reservedHeight : 0
+        LayerShell.Window.exclusionZone: room
+        // It counts with the next frame, and nothing else here asks for one.
+        onRoomChanged: update()
+        // What the panels leave of the screen's height is this surface's. They
+        // are taken to be at the top, where PacOS has its own.
+        readonly property real below: visible ? Math.max(0, Screen.height - height) : 0
+    }
 
     // The task manager takes a window's place in the Dock from an item that
     // stands there, and does not see that the Dock is turned: so from this one.
@@ -57,12 +87,12 @@ Window {
         readonly property string edge: DockConfig.position
         readonly property bool vertical: edge !== "bottom"
         readonly property bool mirrored: edge === "right"
-        width: vertical ? win.height : win.width
+        width: vertical ? win.height - strip.below : win.width
         height: vertical ? win.width : win.height
-        // Not rounded: turned about its centre, the content then keeps whole
-        // pixels on whole pixels.
+        // In the middle of what the panels leave. Not rounded: turned about
+        // its centre, the content then keeps whole pixels on whole pixels.
         x: (win.width - width) / 2
-        y: (win.height - height) / 2
+        y: (win.height - height + strip.below) / 2
         // In this order: Qt Quick applies the rotation property before the
         // transform list, so both steps live in the list.
         transform: [
@@ -332,6 +362,9 @@ Window {
         HoverHandler {
             id: hover
             blocking: false
+            // Turned to the left edge, the Dock ends just before the pixels
+            // along that edge, where the pointer stops when it is thrown there.
+            margin: 1
             onHoveredChanged: dock.hoveredTile = null
             onPointChanged: if (hovered && dock.contextMenu === null) dock.pointerX = point.position.x
         }
@@ -477,7 +510,7 @@ Window {
             onTriggered: dock.publishWindowPlaces()
         }
         // What the places depend on.
-        readonly property var placesFrom: [windowOrder, count, restSize, separatorsWidth, width, edge, win.visible, DockConfig.minimizeToIcon]
+        readonly property var placesFrom: [windowOrder, count, restSize, separatorsWidth, width, strip.below, edge, win.visible, DockConfig.minimizeToIcon]
         onPlacesFromChanged: placesDelay.start()
         Connections {
             target: tasks

@@ -24,6 +24,8 @@
 - Standalone Dock: opening an app such as Gwenview no longer leaves a second icon of it among the recent apps.
 - Standalone Dock: magnified icons are sharp. They are drawn anew at each size, on whole pixels of the screen, and the icons away from the pointer look just as they do at rest. Before, all of them were one larger picture scaled down while the pointer was on the Dock.
 - Standalone Dock: the Trash and Downloads icons keep one picture while they are magnified. Breeze draws them differently at 48, 64 and 96 pixels, so they changed on the way. Building the Dock now needs the headers of KIconThemes as well; the lists in the README and `scripts/build-deps.sh` have them.
+- Standalone Dock: at the left or right edge it no longer pushes the panel at the top aside while the launchpad or the downloads are open. As on macOS, the panel keeps the whole width of the screen and the Dock stands below it.
+- Standalone Dock: hidden at the left edge, it comes back when the pointer is thrown all the way to that edge. It took no notice of the outermost column of pixels.
 
 ## 0.2.0 (2026-12-24)
 

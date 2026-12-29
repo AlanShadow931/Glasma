@@ -286,7 +286,11 @@ else
                 'Icon=view-app-grid-symbolic' 'NoDisplay=true' \
                 'X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_plasma_activation_feedback' \
                 'X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2' \
-                > "$data/applications/local.pacos.dock.desktop"
+                > "$data/applications/local.pacos.dock.desktop.new"
+            mv -f "$data/applications/local.pacos.dock.desktop.new" "$data/applications/local.pacos.dock.desktop"
+            # KWin reads it from a cache, which misses a file that is only
+            # written over: the Dock would go on with its old permissions.
+            ! command -v kbuildsycoca6 >/dev/null || kbuildsycoca6 >/dev/null 2>&1 || true
             cp "$root/components/pacos-dock/pacos-dock.service" "$config/systemd/user/pacos-dock.service"
             systemctl --user daemon-reload
             standalone_dock=true
