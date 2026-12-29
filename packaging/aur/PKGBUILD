@@ -17,7 +17,7 @@ makedepends=('cmake' 'extra-cmake-modules' 'gettext' 'python')
 optdepends=('python: move a layout from the PacOS pre-release shell')
 install=pacos.install
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('a8b2353e70a5837838462c7634aa48fb8451ae3033a7f3b87eb8d1953e005cc0')
 
 build() {
     cd "PacOS-$pkgver"
